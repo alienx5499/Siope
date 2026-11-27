@@ -1,0 +1,28 @@
+# secrets: keypairs and env files
+.keys/
+*-keypair.json
+.env*
+!.env.example
+
+# build output
+target/
+.anchor/
+node_modules/
+.next/
+out/
+.vercel/
+*.tsbuildinfo
+test-ledger/
+
+.DS_Store
+*.log
+
+# generated at runtime (voice notes, card snapshots, local art)
+app/public/files/
+app/next-env.d.ts
+deploy/local.json
+commit.txt
+
+# raw Firecrawl markdown cache (committed compressed as data/sflc/raw.json.gz; `bun run sflc unpack` restores it)
+data/sflc/raw/
+.vercel

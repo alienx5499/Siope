@@ -1,0 +1,21 @@
+[toolchain]
+anchor_version = "1.2.1"
+
+[features]
+resolution = true
+skip-lint = false
+
+[programs.devnet]
+siope = "Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh"
+
+[programs.localnet]
+siope = "Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh"
+
+[provider]
+cluster = "devnet"
+wallet = ".keys/deployer.json"
+
+[scripts]
+test = "cargo test -p siope"
+
+[hooks]
