@@ -1,0 +1,16 @@
+{
+  "name": "@siope/core",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./model/*": "./src/model/*.ts",
+    "./card": "./src/model/card/render.ts",
+    "./flows/*": "./src/flows/*.ts"
+  },
+  "dependencies": {
+    "uqr": "0.1.3"
+  },
+  "devDependencies": {
+    "jsqr": "1.4.0"
+  }
+}

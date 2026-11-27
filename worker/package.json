@@ -1,0 +1,13 @@
+{
+  "name": "@siope/worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "attest": "bun run src/main.ts"
+  },
+  "dependencies": {
+    "@siope/adapters": "workspace:*",
+    "@siope/core": "workspace:*",
+    "@solana/kit": "8.6.0"
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@siope/adapters",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./*": "./src/*.ts"
+  },
+  "dependencies": {
+    "@irys/upload": "0.0.15",
+    "@irys/upload-solana": "0.1.8",
+    "@mendable/firecrawl-js": "4.54.0",
+    "@noble/ed25519": "3.2.0",
+    "@resvg/resvg-js": "2.6.2",
+    "@siope/client": "workspace:*",
+    "@siope/core": "workspace:*",
+    "@solana-program/compute-budget": "0.20.0",
+    "@solana-program/system": "0.16.0",
+    "@solana-program/token": "0.18.0",
+    "@solana/kit": "8.6.0",
+    "@supabase/supabase-js": "2.119.2"
+  }
+}
