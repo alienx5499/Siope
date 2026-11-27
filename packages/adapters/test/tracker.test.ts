@@ -1,0 +1,34 @@
+import { expect, test } from "bun:test";
+import { recordFromExtraction } from "@siope/core/model/extraction";
+import { FixtureTracker, trackerUrl } from "../src/tracker";
+import { TtlCache } from "../src/solana/cache";
+
+test("Firecrawl JSON extraction becomes a record", () => {
+  const r = recordFromExtraction("1509", trackerUrl("1509"), { state: "Bihar", district: "Muzaffarpur", start: "24 Jul 2026 12:00", end: "26 Jul 2026 10:00" });
+  expect(r.districts).toEqual(["Muzaffarpur"]);
+  expect((r.end - r.start) / 3600).toBe(46);
+});
+
+test("incomplete extraction is refused", () => {
+  expect(() => recordFromExtraction("1", "u", { state: "Bihar", district: "", start: "24 Jul 2026 12:00", end: "26 Jul 2026 10:00" })).toThrow();
+  expect(() => recordFromExtraction("1", "u", { state: "Bihar", district: "X", start: "26 Jul 2026 12:00", end: "24 Jul 2026 10:00" })).toThrow();
+});
+
+test("fixture tracker reads saved snapshots", async () => {
+  const snapshots = (await import("../../../fixtures/sflc/snapshots.json")).default as Record<string, string>;
+  const r = await new FixtureTracker(snapshots).read("1515");
+  expect(r.via).toBe("fixture");
+  expect(r.record.districts).toEqual(["Siang", "Upper Siang"]);
+});
+
+test("ttl cache serves one load per key until it expires", async () => {
+  let loads = 0;
+  const c = new TtlCache<number>(1000);
+  const load = async () => ++loads;
+  await c.get("a", load);
+  await c.get("a", load);
+  expect(loads).toBe(1);
+  c.clear();
+  await c.get("a", load);
+  expect(loads).toBe(2);
+});
