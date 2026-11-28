@@ -124,9 +124,12 @@ export class ChainReader implements CoverReader {
     );
   }
 
+  /** Any pool's policy at `address`; null for a missing account or one that is not a Siope policy. */
   async policy(address: Address): Promise<PolicyView | null> {
     const info = await this.conn.rpc.getAccountInfo(address, { encoding: "base64" }).send();
-    return info.value ? policyView(address, Uint8Array.from(Buffer.from(info.value.data[0], "base64"))) : null;
+    if (!info.value || info.value.owner !== SIOPE_PROGRAM_ADDRESS) return null;
+    const data = Uint8Array.from(Buffer.from(info.value.data[0], "base64"));
+    return POLICY_DISCRIMINATOR.every((b, i) => data[i] === b) ? policyView(address, data) : null;
   }
 
   async hasReceipt(policy: string, event: string): Promise<boolean> {

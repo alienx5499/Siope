@@ -32,3 +32,13 @@ test("ttl cache serves one load per key until it expires", async () => {
   await c.get("a", load);
   expect(loads).toBe(2);
 });
+
+test("ttl cache stays bounded when many wallets are looked up", async () => {
+  const c = new TtlCache<number>(60_000, 3);
+  for (const k of ["w1", "w2", "w3", "w4", "w5"]) await c.get(k, async () => 1);
+  let reloaded = 0;
+  await c.get("w1", async () => ++reloaded);
+  expect(reloaded).toBe(1); // the oldest key was dropped to make room
+  await c.get("w5", async () => ++reloaded);
+  expect(reloaded).toBe(1); // a recent key is still served from the cache
+});
