@@ -3,18 +3,23 @@ import { existsSync } from "node:fs";
 import { $ } from "bun";
 import type { Address, KeyPairSigner } from "@solana/kit";
 import { CLUSTERS, connect, loadSigner, type Connection } from "@siope/adapters/solana/rpc";
+import { planningConnection } from "@siope/adapters/solana/plan";
 
 export type Deployment = {
   cluster: string;
   programId: string;
   mint?: Address;
   pools?: { main: Address; demo: Address };
+  poolIds?: { main: number; demo: number };
+  tokenUri?: string;
   attestors?: [Address, Address];
   artSha256?: string;
 };
 
 export type Ctx = {
   cluster: string;
+  /** `--dry-run`: reads from the cluster, prints transactions instead of sending, writes no files. */
+  dryRun: boolean;
   conn: Connection;
   deployer: KeyPairSigner;
   attestors: [KeyPairSigner, KeyPairSigner];
@@ -38,19 +43,24 @@ async function key(name: string): Promise<KeyPairSigner> {
 }
 
 export async function context(cluster: string): Promise<Ctx> {
-  const conn = connect(CLUSTERS[cluster] ?? CLUSTERS.devnet);
+  const dryRun = process.argv.includes("--dry-run");
+  const live = connect(CLUSTERS[cluster] ?? CLUSTERS.devnet);
+  const conn = dryRun ? planningConnection(live) : live;
   const file = `${ROOT}deploy/${cluster}.json`;
   const dep: Deployment = existsSync(file)
     ? await Bun.file(file).json()
     : { cluster, programId: "Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh" };
   const ctx: Ctx = {
     cluster,
+    dryRun,
     conn,
     deployer: await key("deployer"),
     attestors: [await key("attestor-1"), await key("attestor-2")],
     file,
     dep,
-    save: () => Bun.write(file, `${JSON.stringify(dep, null, 2)}\n`).then(() => undefined),
+    save: async () => {
+      if (!dryRun) await Bun.write(file, `${JSON.stringify(dep, null, 2)}\n`);
+    },
   };
   return ctx;
 }
