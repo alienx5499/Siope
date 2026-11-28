@@ -14,7 +14,7 @@ import { Notice } from "@/components/Notice";
 export const revalidate = 15;
 
 export default async function Home() {
-  const [main, demo, events] = await Promise.all([poolStats("main"), poolStats("demo"), eventRows("demo")]);
+  const [main, demo, mainEvents, demoEvents] = await Promise.all([poolStats("main"), poolStats("demo"), eventRows("main"), eventRows("demo")]);
   return (
     <>
       <HomeHero />
@@ -91,9 +91,24 @@ export default async function Home() {
 
       <section className="section">
         <div className="wrap">
-          <h2 className="sec">Confirmed by two attestors</h2>
-          <p className="kicker">Latest events in the demo pool</p>
-          <Timeline events={events.slice(0, 8)} />
+          <h2 className="sec">Shutdown events on chain</h2>
+          <div className="pool-events">
+            <h3>Main pool</h3>
+            {mainEvents.length === 0 ? (
+              <p className="note">No events in the main pool yet. Each one appears here once the attestors sign a published shutdown order.</p>
+            ) : (
+              <>
+                <Timeline events={mainEvents.slice(0, 8)} />
+                {mainEvents.length < 3 && <p className="note">New pool: confirmed events appear here as attestors sign them.</p>}
+              </>
+            )}
+          </div>
+          <div className="pool-events">
+            <h3>Demo pool <span className="tag replay">REPLAY</span></h3>
+            <p className="kicker">Past shutdowns run again from the demo page. Only this pool accepts replays.</p>
+            <Timeline events={demoEvents.slice(0, 8)} />
+            {demoEvents.length > 0 && demoEvents.length < 3 && <p className="note">New pool: replayed events appear here as attestors sign them.</p>}
+          </div>
         </div>
       </section>
 
