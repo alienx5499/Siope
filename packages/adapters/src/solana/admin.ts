@@ -12,20 +12,23 @@ import {
 } from "@solana-program/token";
 import { getInitPoolInstructionAsync, getSetDisplayInstruction, getSetDistrictRiskInstructionAsync, type PoolTermsArgs } from "@siope/client";
 import { ata, faucetPda, poolPda } from "./addresses";
+import { createMetadataIx, type TokenMetadata } from "./metadata";
 import type { Connection } from "./rpc";
 
 /** 1.5 billion tUSDC to the faucet, 10 million to the deployer to seed pool liquidity. 6 decimals. */
 export const FAUCET_SUPPLY = 1_500_000_000n * 1_000_000n;
 export const SEED_SUPPLY = 10_000_000n * 1_000_000n;
 
-/** Creates the tUSDC mint, mints the fixed supply, then revokes minting for good. */
-export async function createTestMint(conn: Connection, payer: KeyPairSigner): Promise<Address> {
+/** Creates the tUSDC mint, adds wallet metadata (optional), mints the fixed supply, then revokes minting for good. */
+export async function createTestMint(conn: Connection, payer: KeyPairSigner, metadata?: TokenMetadata): Promise<Address> {
   const mint = await generateKeyPairSigner();
   const space = BigInt(getMintSize());
   const lamports = await conn.rpc.getMinimumBalanceForRentExemption(space).send();
   await conn.send(payer, [
     getCreateAccountInstruction({ payer, newAccount: mint, lamports, space, programAddress: TOKEN_PROGRAM_ADDRESS }),
     getInitializeMint2Instruction({ mint: mint.address, decimals: 6, mintAuthority: payer.address, freezeAuthority: null }),
+    // Metaplex needs the mint authority to sign, so this must land before the revoke below.
+    ...(metadata ? [await createMetadataIx(mint.address, payer, metadata)] : []),
   ]);
   const faucet = await faucetPda();
   const faucetToken = await ata(faucet, mint.address);
@@ -58,8 +61,11 @@ export async function setDisplay(conn: Connection, authority: KeyPairSigner, poo
   return conn.send(authority, [getSetDisplayInstruction({ authority, pool, uriBase, artSha256 })]);
 }
 
-/** Prices districts in one pool; a few per transaction to stay inside the size limit. */
-export async function setDistrictRisks(conn: Connection, authority: KeyPairSigner, pool: Address, rates: { lgd: number; bps: number }[], perTx = 8) {
+/** District rates per transaction, to stay inside the size limit. */
+export const RISKS_PER_TX = 8;
+
+/** Prices districts in one pool, RISKS_PER_TX per transaction. */
+export async function setDistrictRisks(conn: Connection, authority: KeyPairSigner, pool: Address, rates: { lgd: number; bps: number }[], perTx = RISKS_PER_TX) {
   const sigs: string[] = [];
   for (let i = 0; i < rates.length; i += perTx) {
     const ixs = await Promise.all(

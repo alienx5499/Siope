@@ -18,5 +18,8 @@
     "@solana-program/token": "0.18.0",
     "@solana/kit": "8.6.0",
     "@supabase/supabase-js": "2.119.2"
+  },
+  "devDependencies": {
+    "litesvm": "1.6.2"
   }
 }
