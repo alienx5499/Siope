@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { daysToPay, overlapDays, premium, quote, DAY } from "../src/model/cover";
+import { daysToPay, fieldValue, overlapDays, premium, quote, DAY } from "../src/model/cover";
 import { districtByCode, districtByName } from "../src/model/districts";
 import { formatTusdc } from "../src/model/money";
 import { htmlToSnapshot, parseIst, parseSnapshot } from "../src/model/tracker";
@@ -73,4 +73,15 @@ describe("sign in with solana message", () => {
     expect(siwsAcceptable(f, { domain: "siope.app", nonce: "abc123", now: now + 3_600_000 })).toBe(false);
   });
   test("garbage is null", () => expect(parseSiws("hello")).toBeNull());
+});
+
+describe("cover form fields", () => {
+  test("a cleared field stays empty so the user can retype (no stray 1 in front)", () => {
+    expect(fieldValue("")).toBe(0);
+    expect(fieldValue("7", 365)).toBe(7);
+    expect(fieldValue("500")).toBe(500);
+    expect(fieldValue("900", 365)).toBe(365);
+    expect(fieldValue("0", 365)).toBe(1);
+    expect(fieldValue("2.7", 365)).toBe(2);
+  });
 });

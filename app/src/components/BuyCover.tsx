@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Address } from "@solana/kit";
 import { buyIx, newNonce } from "@siope/adapters/solana/actions";
-import { quote, type PoolTerms } from "@siope/core/model/cover";
+import { fieldValue, quote, type PoolTerms } from "@siope/core/model/cover";
 import { DISTRICTS } from "@siope/core/model/districts";
 import { districtTerms } from "@siope/core/model/risk";
 import { formatTusdc, toMicro } from "@siope/core/model/money";
@@ -61,11 +61,11 @@ export function BuyCover({ pool, mint, terms: poolTerms, risk, defaultDistrict =
       <div className="row">
         <div>
           <label htmlFor="days">Days of cover</label>
-          <input id="days" type="number" min={1} max={365} value={days} onChange={(e) => setDays(Math.max(1, Math.min(365, Number(e.target.value))))} />
+          <input id="days" type="number" min={1} max={365} value={days || ""} onChange={(e) => setDays(fieldValue(e.target.value, 365))} />
         </div>
         <div>
           <label htmlFor="daily">Day rate (tUSDC)</label>
-          <input id="daily" type="number" min={1} value={daily} onChange={(e) => setDaily(Math.max(1, Number(e.target.value)))} />
+          <input id="daily" type="number" min={1} value={daily || ""} onChange={(e) => setDaily(fieldValue(e.target.value))} />
         </div>
       </div>
       <dl>
@@ -80,7 +80,7 @@ export function BuyCover({ pool, mint, terms: poolTerms, risk, defaultDistrict =
         Up to {terms.maxDaysPerEvent} paid days per shutdown. The rate comes from this district&rsquo;s shutdown days over the last five years ({(risk[district] ?? 0).toFixed(1)} a
         year; data: SFLC.in, CC BY-NC-SA 4.0).
       </p>
-      <button className="btn" disabled={(!signer && !viaPollar) || state.busy} onClick={() => run("Buying cover", buy)}>
+      <button className="btn" disabled={(!signer && !viaPollar) || state.busy || !days || !daily} onClick={() => run("Buying cover", buy)}>
         {signer ? "Buy cover" : viaPollar ? "Pay the premium with Pollar" : "Sign in first"}
       </button>
       {viaPollar && <p className="note">Pollar shows the tUSDC payment and waits for your yes. Pollar covers the network fee; Siope then issues the policy to your Pollar wallet.</p>}

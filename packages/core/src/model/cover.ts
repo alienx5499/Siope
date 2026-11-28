@@ -32,6 +32,11 @@ export function daysToPay(overlap: number, maxPerEvent: number, days: number, pa
 
 export type Quote = { premium: bigint; maxPayout: bigint; startsAt: number; endsAt: number };
 
+/** A number field while the user types: empty stays empty (0) so a value can be retyped, otherwise clamped to 1..max. */
+export function fieldValue(raw: string, max = Number.MAX_SAFE_INTEGER): number {
+  return raw.trim() === "" ? 0 : Math.max(1, Math.min(max, Math.floor(Number(raw)) || 1));
+}
+
 export function quote(terms: PoolTerms, dailyCover: bigint, days: number, now: number): Quote {
   const startsAt = now + terms.waitingSecs;
   return {
