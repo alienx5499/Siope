@@ -7,6 +7,8 @@ import { Timeline } from "@/components/Timeline";
 import { Heatmap } from "@/components/Heatmap";
 import { DATASET_SIZE, HEAT_ROWS } from "@/lib/server/dataset";
 import { pct } from "@/lib/server/heatmap";
+import { HomeHero } from "@/components/HomeHero";
+import { HowItWorks } from "@/components/HowItWorks";
 
 export const revalidate = 15;
 
@@ -14,18 +16,7 @@ export default async function Home() {
   const [main, demo, events] = await Promise.all([poolStats("main"), poolStats("demo"), eventRows("demo")]);
   return (
     <>
-      <section className="hero-art">
-        <Image className="art light" src="/art/hero-plate-light.webp" alt="A small Indian district town at dusk: a stone stepwell, flat roofs and one tall signal tower" fill priority sizes="100vw" />
-        <Image className="art dark" src="/art/hero-plate-dark.webp" alt="" fill priority sizes="100vw" />
-        <div className="wrap hero-copy">
-          <div className="kicker">Devnet prototype · India · Solana</div>
-          <h1>When the internet is switched off, the day&rsquo;s pay should still arrive.</h1>
-          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-            <Link className="btn seal" href="/demo">Try the demo</Link>
-            <Link className="btn ghost" href="/events">See confirmed events</Link>
-          </div>
-        </div>
-      </section>
+      <HomeHero />
       <section className="wrap hero-lede">
         <p className="lede">
           India ordered 65 internet shutdowns in 2025. A delivery rider in a district under a shutdown order can&rsquo;t take orders that day. Siope is a mutual cover pool: a worker
@@ -35,11 +26,13 @@ export default async function Home() {
       </section>
 
       <section className="section">
-        <div className="wrap grid2">
-          <Image className="figure-img" src="/art/problem.webp" alt="An empty market lane at dusk: dark shopfronts, a blank notice pinned to a board, the signal tower far away" width={2400} height={1351} sizes="(max-width: 860px) 100vw, 560px" />
+        <div className="wrap split">
+          <figure className="plate">
+            <Image src="/art/problem.webp" alt="An empty market lane at dusk: dark shopfronts, a blank notice pinned to a board, the signal tower far away" width={2400} height={1351} sizes="(max-width: 860px) 100vw, 560px" />
+            <figcaption>Voice calls still work. Mobile data does not.</figcaption>
+          </figure>
           <div>
-            <div className="kicker">Why</div>
-            <h2 style={{ margin: "10px 0 20px" }}>One order, and the app that pays the day goes quiet</h2>
+            <h2 className="sec">One order, and the app that pays the day goes quiet</h2>
             <p>
               India had 65 internet shutdowns in 2025, the most of any democracy (<a href="https://www.accessnow.org/internet-shutdowns-2025/">Access Now, KeepItOn</a>). A shutdown order cuts a delivery rider or cab driver off from the app that
               pays them. Voice calls still work, mobile data does not.
@@ -54,36 +47,15 @@ export default async function Home() {
 
       <section className="section">
         <div className="wrap">
-          <div className="kicker">How it works</div>
-          <Image className="figure-img wide" src="/art/how-it-works.webp" alt="Six steps: buy cover, an order is published, Firecrawl reads it, two attestors sign the same hash, the program pays, a Hindi voice note reaches the phone" width={2400} height={637} sizes="(max-width: 1120px) 100vw, 1072px" />
-        </div>
-      </section>
-
-      <section className="section">
-        <div className="wrap grid3">
-          <div className="step">
-            <div className="n">01</div>
-            <h3>Buy cover by district</h3>
-            <p>Pick your district by its LGD code, a day rate and a term. You get a soulbound policy NFT that cannot be sold or moved.</p>
-          </div>
-          <div className="step">
-            <div className="n">02</div>
-            <h3>Attestors read the order</h3>
-            <p>Each attestor scrapes the SFLC.in tracker with Firecrawl, hashes the page, and signs. The event counts only when both sign the same evidence.</p>
-          </div>
-          <div className="step">
-            <div className="n">03</div>
-            <h3>Pay is sent, a voice note follows</h3>
-            <p>Any crank pays each overlapping policy its day rate for the days lost, once. Voice calls work during data shutdowns, so the worker gets a Hindi voice note.</p>
-          </div>
+          <h2 className="sec">How a payout happens</h2>
+          <HowItWorks />
         </div>
       </section>
 
       <section className="section">
         <div className="wrap grid2">
           <div>
-            <div className="kicker">Where the internet goes dark</div>
-            <h2 style={{ margin: "10px 0 20px" }}>Five years of shutdowns, district by district</h2>
+            <h2 className="sec">Five years of shutdowns, district by district</h2>
             <p>
               I scraped all {DATASET_SIZE} records of the SFLC.in tracker with Firecrawl and matched each district to its LGD code. The darker a district, the more days a year it
               lost to shutdowns. That number sets its premium: a district that rarely goes dark pays the 2% floor, and the worst, {HEAT_ROWS[0]?.name}, pays{" "}
@@ -98,8 +70,8 @@ export default async function Home() {
       <section className="section">
         <div className="wrap grid2">
           <div>
-            <div className="kicker">Pools on devnet</div>
-            <h2 style={{ margin: "10px 0 20px" }}>What backs the cover</h2>
+            <h2 className="sec">What backs the cover</h2>
+            <p className="kicker">Pools on Solana devnet, in test USDC</p>
             <dl>
               <div className="stat"><dt>Main pool liquidity</dt><dd>{main.liquidity} tUSDC</dd></div>
               <div className="stat"><dt>Main pool open cover</dt><dd>{main.exposure} tUSDC</dd></div>
@@ -115,17 +87,16 @@ export default async function Home() {
 
       <section className="section">
         <div className="wrap">
-          <div className="kicker">Latest events, demo pool</div>
-          <h2 style={{ margin: "10px 0 20px" }}>Confirmed by two attestors</h2>
+          <h2 className="sec">Confirmed by two attestors</h2>
+          <p className="kicker">Latest events in the demo pool</p>
           <Timeline events={events.slice(0, 8)} />
         </div>
       </section>
 
       <section className="section">
         <div className="wrap">
-          <div className="kicker">How it is built</div>
-          <h2 style={{ margin: "10px 0 20px" }}>One town, one job per building</h2>
-          <Image className="figure-img wide" src="/art/architecture.webp" alt="Siope's parts drawn as a town: the Solana program as the stepwell, Firecrawl, two attestors, the SFLC.in tracker, ElevenLabs, Supabase, Pollar, the Next.js app and Vercel, joined by labelled arrows" width={2400} height={1501} sizes="(max-width: 1120px) 100vw, 1072px" />
+          <h2 className="sec">How it is built: one town, one job per building</h2>
+          <Image className="figure-img" src="/art/architecture.webp" alt="Siope's parts drawn as a town: the Solana program as the stepwell, Firecrawl, two attestors, the SFLC.in tracker, ElevenLabs, Supabase, Pollar, the Next.js app and Vercel, joined by labelled arrows" width={2400} height={1501} sizes="(max-width: 1120px) 100vw, 1072px" />
         </div>
       </section>
     </>

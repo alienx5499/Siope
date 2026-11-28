@@ -2,7 +2,7 @@
 // Siope Sahayak: Hindi + English voice helper (ElevenLabs Agents). Speech in and out is handled by the
 // agent session itself (its own speech-to-text), so there is no separate transcription step here.
 // The agent can prepare an unsigned transaction; only the wallet owner signs it.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ConversationProvider, useConversation, useConversationClientTool } from "@elevenlabs/react";
 import { useSignTransaction } from "@solana/react";
 import type { UiWalletAccount } from "@wallet-standard/react";
@@ -50,19 +50,37 @@ function Session({ token }: { token: string }) {
   );
 }
 
+/** A session cookie from an earlier sign-in counts only for the wallet that is connected now. */
+function useRestoredToken(wallet: string | null): string {
+  const [restored, setRestored] = useState<{ wallet: string; token: string } | null>(null);
+  useEffect(() => {
+    if (!wallet) return;
+    fetch("/api/auth/session").then((r) => (r.ok ? r.json() : null)).then(setRestored, () => setRestored(null));
+  }, [wallet]);
+  return restored && restored.wallet === wallet ? restored.token : "";
+}
+
 export function Assistant({ enabled }: { enabled: boolean }) {
   const [own, setToken] = useState("");
+  const { account, restoring } = useAccount();
   const pollarToken = usePollarWorker().token;
+  const restored = useRestoredToken(account?.address ?? null);
   // A Pollar sign-in is the same session: the assistant sees the same wallet.
-  const token = own || pollarToken;
+  const token = own || restored || pollarToken;
   return (
     <div className="panel">
-      <h3>Siope Sahayak</h3>
+      <h3 className="panel-head">
+        {/* eslint-disable-next-line @next/next/no-img-element -- small sprite */}
+        <img src="/art/sprites/loudspeaker.webp" alt="" width={40} height={41} loading="lazy" />
+        Siope Sahayak
+      </h3>
       <p className="note">
         Ask in Hindi or English: &ldquo;मेरी पॉलिसी का क्या हाल है?&rdquo; or &ldquo;quote 7 days of cover in Muzaffarpur&rdquo;. It reads back what a transaction does before your wallet asks you to sign. It never signs.
       </p>
       {!enabled ? (
         <p className="status">Voice is off on this deployment: add ELEVENLABS_API_KEY and NEXT_PUBLIC_ELEVENLABS_AGENT_ID.</p>
+      ) : restoring ? (
+        <p className="note">Reconnecting wallet…</p>
       ) : token ? (
         <ConversationProvider>
           <Session token={token} />
