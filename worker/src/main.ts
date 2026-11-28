@@ -9,6 +9,7 @@ import { recordsFromEnv } from "@siope/adapters/records";
 import { storeFromEnv } from "@siope/adapters/store";
 import { trackerFromEnv } from "@siope/adapters/tracker";
 import { voiceFromEnv } from "@siope/adapters/voice";
+import { evidenceArchive } from "@siope/adapters/evidence";
 import { attestRecord } from "@siope/core/flows/attest";
 import { payEvent } from "@siope/core/flows/payout";
 import snapshots from "../../fixtures/sflc/snapshots.json";
@@ -40,11 +41,12 @@ const urls = Object.fromEntries(recordUrls.map((u) => [recordId(u), u]));
 const tracker = trackerFromEnv(snapshots as Record<string, string>, (m) => log.info(m), urls);
 const store = storeFromEnv("voice-notes", `${ROOT}app/public/files`, "/files", true);
 const records = recordsFromEnv();
+const archive = evidenceArchive(storeFromEnv("evidence", `${ROOT}app/public/files/evidence`, "/files/evidence"), records);
 const { terms } = await reader.poolState();
 
 for (const id of recordIds) {
   const now = Math.floor(Date.now() / 1000);
-  const attested = await attestRecord({ tracker, writer, log, attestors: [index] }, { trackerId: id, replay, now }).catch((e: Error) => {
+  const attested = await attestRecord({ tracker, writer, log, attestors: [index], archive }, { trackerId: id, replay, now }).catch((e: Error) => {
     log.info("attest skipped", { record: id, reason: e.message.split("\n")[0] });
     return [];
   });
