@@ -51,6 +51,7 @@ p { margin: 0 0 1em; max-width: var(--measure); }
 
 .masthead { border-bottom: 1px solid var(--rule); }
 .masthead .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-top: 18px; padding-bottom: 18px; flex-wrap: wrap; }
+.signin { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .wordmark { font-family: var(--serif); font-size: 1.5rem; text-decoration: none; letter-spacing: 0.02em; }
 .wordmark span { color: var(--seal); }
 .nav { display: flex; gap: 20px; flex-wrap: wrap; font-size: 0.95rem; }

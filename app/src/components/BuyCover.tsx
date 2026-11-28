@@ -1,5 +1,6 @@
 "use client";
 // Buy cover by district. The program mints a soulbound policy NFT to the buyer in the same transaction.
+// A Pollar wallet pays the premium in a plain tUSDC transfer and Siope's issuer buys the policy for it.
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import type { Address } from "@solana/kit";
@@ -10,6 +11,8 @@ import { districtTerms } from "@siope/core/model/risk";
 import { formatTusdc, toMicro } from "@siope/core/model/money";
 import { istDate } from "@siope/core/model/card/format";
 import { sendWithWallet } from "@/lib/client/tx";
+import { usePollarWorker } from "@/lib/client/pollar";
+import { buyWithPollar } from "@/lib/client/pollar-cover";
 import { useSigner } from "@/lib/client/wallet";
 import { TxStatus } from "./TxStatus";
 import { useTx } from "./useTx";
@@ -19,6 +22,8 @@ type Props = { pool: string; mint: string; terms: PoolTerms; risk: Readonly<Reco
 
 export function BuyCover({ pool, mint, terms: poolTerms, risk, defaultDistrict = 208 }: Props) {
   const signer = useSigner();
+  const worker = usePollarWorker();
+  const viaPollar = !signer && Boolean(worker.wallet);
   const { state, run } = useTx();
   const [district, setDistrict] = useState(defaultDistrict);
   const [days, setDays] = useState(7);
@@ -30,6 +35,11 @@ export function BuyCover({ pool, mint, terms: poolTerms, risk, defaultDistrict =
   const q = useMemo(() => quote(terms, toMicro(daily), days, now), [terms, daily, days, now]);
 
   async function buy() {
+    if (viaPollar) {
+      const r = await buyWithPollar(worker.pay, { pool, districtCode: d.lgd, days, daily });
+      setPolicy(r.policy);
+      return r.signature;
+    }
     const ref = { pool: pool as Address, mint: mint as Address };
     const { instruction, policy } = await buyIx(signer!, ref, { districtCode: d.lgd, stateCode: d.stateLgd, days, dailyCover: toMicro(daily) }, newNonce());
     const sig = await sendWithWallet(signer!, [instruction]);
@@ -70,9 +80,10 @@ export function BuyCover({ pool, mint, terms: poolTerms, risk, defaultDistrict =
         Up to {terms.maxDaysPerEvent} paid days per shutdown. The rate comes from this district&rsquo;s shutdown days over the last five years ({(risk[district] ?? 0).toFixed(1)} a
         year; data: SFLC.in, CC BY-NC-SA 4.0).
       </p>
-      <button className="btn" disabled={!signer || state.busy} onClick={() => run("Buying cover", buy)}>
-        {signer ? "Buy cover" : "Connect a wallet first"}
+      <button className="btn" disabled={(!signer && !viaPollar) || state.busy} onClick={() => run("Buying cover", buy)}>
+        {signer ? "Buy cover" : viaPollar ? "Pay the premium with Pollar" : "Sign in first"}
       </button>
+      {viaPollar && <p className="note">Pollar shows the tUSDC payment and waits for your yes. Pollar covers the network fee; Siope then issues the policy to your Pollar wallet.</p>}
       <TxStatus state={state} />
       {policy && (
         <p className="status">

@@ -8,6 +8,7 @@ import { useSignTransaction } from "@solana/react";
 import type { UiWalletAccount } from "@wallet-standard/react";
 import { CHAIN, useAccount } from "@/lib/client/wallet";
 import { explorerTx, rpc } from "@/lib/client/tx";
+import { usePollarWorker } from "@/lib/client/pollar";
 import { SignIn } from "./SignIn";
 
 function WalletSignTool({ account }: { account: UiWalletAccount }) {
@@ -24,6 +25,7 @@ function WalletSignTool({ account }: { account: UiWalletAccount }) {
 
 function Session({ token }: { token: string }) {
   const { account } = useAccount();
+  const worker = usePollarWorker();
   const [error, setError] = useState("");
   const conversation = useConversation();
   const live = conversation.status === "connected";
@@ -34,7 +36,7 @@ function Session({ token }: { token: string }) {
     const body = await res.json();
     if (!res.ok) return setError(body.error);
     await navigator.mediaDevices.getUserMedia({ audio: true });
-    conversation.startSession({ signedUrl: body.signedUrl, dynamicVariables: { session_token: token, wallet: account?.address ?? "" } });
+    conversation.startSession({ signedUrl: body.signedUrl, dynamicVariables: { session_token: token, wallet: account?.address ?? worker.wallet ?? "" } });
   }
 
   return (
@@ -49,7 +51,10 @@ function Session({ token }: { token: string }) {
 }
 
 export function Assistant({ enabled }: { enabled: boolean }) {
-  const [token, setToken] = useState("");
+  const [own, setToken] = useState("");
+  const pollarToken = usePollarWorker().token;
+  // A Pollar sign-in is the same session: the assistant sees the same wallet.
+  const token = own || pollarToken;
   return (
     <div className="panel">
       <h3>Siope Sahayak</h3>

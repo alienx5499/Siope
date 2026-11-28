@@ -3,6 +3,7 @@ import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
 import Link from "next/link";
 import { Providers } from "@/components/Providers";
 import { ConnectWallet } from "@/components/ConnectWallet";
+import { PollarSignIn } from "@/components/PollarSignIn";
 import "./globals.css";
 
 const serif = Newsreader({ subsets: ["latin"], variable: "--font-serif", display: "swap" });
@@ -34,7 +35,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 <Link href="/pool">Pool</Link>
                 <Link href="/faucet">Faucet</Link>
               </nav>
-              <ConnectWallet />
+              <div className="signin">
+                <PollarSignIn />
+                <ConnectWallet />
+              </div>
             </div>
           </header>
           <main>{children}</main>

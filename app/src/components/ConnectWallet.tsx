@@ -4,6 +4,7 @@ import { useConnect, useDisconnect, useWallets, type UiWallet } from "@wallet-st
 import { useState } from "react";
 import { shortId } from "@siope/core/model/card/format";
 import { CHAIN, useAccount } from "@/lib/client/wallet";
+import { usePollarWorker } from "@/lib/client/pollar";
 
 function WalletOption({ wallet, onDone }: { wallet: UiWallet; onDone: () => void }) {
   const { setAccount } = useAccount();
@@ -14,7 +15,7 @@ function WalletOption({ wallet, onDone }: { wallet: UiWallet; onDone: () => void
       disabled={busy}
       onClick={async () => {
         const accounts = await connect();
-        if (accounts[0]) setAccount(accounts[0]);
+        if (accounts[0]) setAccount(accounts[0], wallet.name);
         onDone();
       }}
     >
@@ -35,8 +36,11 @@ function Disconnect({ wallet }: { wallet: UiWallet }) {
 
 export function ConnectWallet() {
   const wallets = useWallets().filter((w) => w.chains.includes(CHAIN));
-  const { account } = useAccount();
+  const { account, restoring } = useAccount();
   const [open, setOpen] = useState(false);
+  const pollarWallet = usePollarWorker().wallet;
+  if (pollarWallet && !account) return null; // signed in with Pollar: no second sign-in option
+  if (restoring) return <span className="note">Reconnecting wallet…</span>;
   if (account) {
     const wallet = wallets.find((w) => w.accounts.some((a) => a.address === account.address));
     return (
@@ -46,7 +50,7 @@ export function ConnectWallet() {
       </div>
     );
   }
-  if (!open) return <button className="btn" onClick={() => setOpen(true)}>Connect wallet</button>;
+  if (!open) return <button className="btn ghost" onClick={() => setOpen(true)}>Phantom or Solflare</button>;
   return (
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }} role="group" aria-label="Choose a wallet">
       {wallets.length === 0 && <span className="note">No Solana wallet found. Install Phantom, Solflare or Backpack and switch it to devnet.</span>}

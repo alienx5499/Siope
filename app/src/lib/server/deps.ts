@@ -17,7 +17,7 @@ type Deployment = { programId: string; mint?: Address; pools?: { main: Address; 
 export const DEP = deployment as unknown as Deployment;
 export const SNAPSHOTS = snapshots as Record<string, string>;
 // process.cwd() is app/ under next dev, build and start.
-const KEYS = join(process.cwd(), "..", ".keys");
+export const KEYS = join(process.cwd(), "..", ".keys");
 const PUBLIC_FILES = join(process.cwd(), "public", "files");
 
 export function deployed(): Required<Pick<Deployment, "mint" | "pools">> & Deployment {

@@ -1,7 +1,7 @@
 // Session cookie and token helpers for routes that touch a user's off-chain data.
 import "server-only";
 import { cookies } from "next/headers";
-import { readToken, type Session } from "@siope/adapters/auth";
+import { issueToken, readToken, type Session } from "@siope/adapters/auth";
 
 export const SESSION_COOKIE = "siope_session";
 const DEV_SECRET = "siope-local-dev-secret-change-me";
@@ -19,4 +19,11 @@ export async function currentSession(): Promise<Session | null> {
 /** Server tools get the session token as a parameter (the voice platform calls us, not the browser). */
 export function sessionFromToken(token: string | undefined): Promise<Session | null> {
   return readToken(sessionSecret(), token);
+}
+
+/** Sets the session cookie (wallet or Pollar sign-in alike) and returns the token for server tools. */
+export async function startSession(session: Session): Promise<string> {
+  const token = await issueToken(sessionSecret(), session);
+  (await cookies()).set(SESSION_COOKIE, token, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", maxAge: 86_400, path: "/" });
+  return token;
 }

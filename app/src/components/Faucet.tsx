@@ -5,29 +5,34 @@ import { faucetIx } from "@siope/adapters/solana/actions";
 import { formatTusdc } from "@siope/core/model/money";
 import { sendWithWallet, tusdcBalance } from "@/lib/client/tx";
 import { useAccount, useSigner } from "@/lib/client/wallet";
+import { usePollarWorker } from "@/lib/client/pollar";
+import { pollarFaucet } from "@/lib/client/pollar-cover";
 import { TxStatus } from "./TxStatus";
 import { useTx } from "./useTx";
 
 export function Faucet({ mint }: { mint: string }) {
   const { account } = useAccount();
   const signer = useSigner();
+  const worker = usePollarWorker();
+  const owner = account?.address ?? worker.wallet;
+  const viaPollar = !signer && Boolean(worker.wallet);
   const { state, run } = useTx();
   const [balance, setBalance] = useState<bigint | null>(null);
 
   useEffect(() => {
-    if (account) tusdcBalance(account.address, mint).then(setBalance, () => setBalance(null));
-  }, [account, mint, state.signature]);
+    if (owner) tusdcBalance(owner, mint).then(setBalance, () => setBalance(null));
+  }, [owner, mint, state.signature]);
 
   return (
     <div className="panel">
       <h3>10,000 test USDC</h3>
-      <p className="note">Once per wallet every 24 hours, enforced by the program. tUSDC is a devnet test token with no value.</p>
+      <p className="note">Once per wallet every 24 hours, enforced by the program (for a Pollar wallet, by Siope&rsquo;s server, which sends and pays for it). tUSDC is a devnet test token with no value.</p>
       <button
         className="btn"
-        disabled={!signer || state.busy}
-        onClick={() => run("Faucet", async () => sendWithWallet(signer!, [await faucetIx(signer!, mint as Address)]))}
+        disabled={(!signer && !viaPollar) || state.busy}
+        onClick={() => run("Faucet", async () => (viaPollar ? pollarFaucet() : sendWithWallet(signer!, [await faucetIx(signer!, mint as Address)])))}
       >
-        {signer ? "Get 10,000 tUSDC" : "Connect a wallet first"}
+        {signer || viaPollar ? "Get 10,000 tUSDC" : "Sign in first"}
       </button>
       <TxStatus state={state} />
       {balance !== null && <p className="figure">{formatTusdc(balance)} tUSDC</p>}
