@@ -13,7 +13,7 @@ import { voiceFromEnv } from "@siope/adapters/voice";
 import snapshots from "../../../../fixtures/sflc/snapshots.json";
 import deployment from "../../deployment.json";
 
-type Deployment = { programId: string; mint?: Address; pools?: { main: Address; demo: Address }; artSha256?: string; artUrl?: string; artStore?: string };
+type Deployment = { programId: string; mint?: Address; pools?: { main: Address; demo: Address }; artSha256?: string; artUrl?: string; artStore?: string; artType?: string };
 export const DEP = deployment as unknown as Deployment;
 export const SNAPSHOTS = snapshots as Record<string, string>;
 // process.cwd() is app/ under next dev, build and start.

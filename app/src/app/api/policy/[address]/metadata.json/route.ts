@@ -34,7 +34,7 @@ export const GET = policyRoute(async (found) => {
       properties: {
         files: [
           { uri: image, type: image === live ? "image/svg+xml" : "image/png" },
-          { uri: DEP.artUrl ?? `${APP_URL}/nft/placeholder.svg`, type: "image/svg+xml", role: "master_art" },
+          { uri: DEP.artUrl ?? `${APP_URL}/nft/placeholder.svg`, type: DEP.artType ?? "image/svg+xml", role: "master_art" },
         ],
         art_sha256: DEP.artSha256 ?? null,
         pool: found.pool,

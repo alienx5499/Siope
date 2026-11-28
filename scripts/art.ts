@@ -11,7 +11,7 @@ import { artFile, artHash } from "./lib/art";
 
 const ROOT = new URL("../", import.meta.url).pathname;
 const ctx = await context(arg("cluster", "devnet"));
-const dep = ctx.dep as typeof ctx.dep & { artUrl?: string; artStore?: string };
+const dep = ctx.dep as typeof ctx.dep & { artUrl?: string; artStore?: string; artType?: string };
 const kind = process.env.ART_STORE ?? "supabase";
 
 async function store(): Promise<ArtStore> {
@@ -25,11 +25,13 @@ async function store(): Promise<ArtStore> {
 const file = await artFile();
 const hash = await artHash();
 const type = file.path.endsWith(".svg") ? "image/svg+xml" : file.path.endsWith(".png") ? "image/png" : "image/webp";
-if (dep.artSha256 === hash.hex && dep.artStore === kind && dep.artUrl) {
+// setup records the hash before any upload, so the stored type must match too
+if (dep.artSha256 === hash.hex && dep.artStore === kind && dep.artUrl && dep.artType === type) {
   log.info("art already stored", { url: dep.artUrl });
 } else {
   dep.artUrl = await (await store()).upload(file.bytes, type);
   dep.artStore = kind;
+  dep.artType = type;
   dep.artSha256 = hash.hex;
   log.info("art uploaded", { store: kind, url: dep.artUrl, sha256: hash.hex, file: file.path });
 }
