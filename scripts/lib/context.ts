@@ -36,7 +36,7 @@ export function arg(name: string, fallback: string): string {
 }
 
 /** Creates a keypair file with the Solana CLI if missing; the key never leaves .keys/. */
-async function key(name: string): Promise<KeyPairSigner> {
+export async function key(name: string): Promise<KeyPairSigner> {
   const path = `${ROOT}.keys/${name}.json`;
   if (!existsSync(path)) await $`solana-keygen new --no-bip39-passphrase -s -o ${path}`.quiet();
   return loadSigner(path);

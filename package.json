@@ -26,6 +26,8 @@
     "build": "bun run --cwd app build",
     "sflc": "bun run scripts/sflc.ts",
     "risk:push": "bun run scripts/risk.ts",
+    "issuer:set": "bun run scripts/issuer.ts",
+    "pollar:token": "bun run scripts/pollar-token.ts",
     "program:upgrade": "bun run scripts/program-upgrade.ts --cluster devnet",
     "watch": "bun run worker/src/watch.ts"
   },
