@@ -79,12 +79,12 @@ impl Claim<'_> {
             policy.days,
             policy.paid_days,
         ))?;
-        let amount = policy
-            .daily_cover
-            .checked_mul(days as u64)
-            .ok_or(SiopeError::Overflow)?;
+        let amount = rule(rules::cover_amount(policy.daily_cover, days))?;
 
-        policy.paid_days += days;
+        policy.paid_days = policy
+            .paid_days
+            .checked_add(days)
+            .ok_or(SiopeError::Overflow)?;
         let pool = &mut self.pool;
         pool.total_exposure = pool.total_exposure.saturating_sub(amount);
         pool.total_liquidity = pool

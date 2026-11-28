@@ -17,15 +17,30 @@ fn mul_div(a: u64, b: u64, c: u64) -> R<u64> {
 
 /// Premium for `days` of cover at `daily_cover`, priced at `premium_bps` of the cover per day.
 pub fn premium(daily_cover: u64, days: u16, premium_bps: u16) -> R<u64> {
-    let cover = max_payout(daily_cover, days)?;
+    let cover = cover_amount(daily_cover, days)?;
     mul_div(cover, premium_bps as u64, BPS)
 }
 
-/// The most a policy can ever pay: every covered day.
-pub fn max_payout(daily_cover: u64, days: u16) -> R<u64> {
+/// Cover for `days` days at `daily_cover`: the most a policy can pay, and the payout for paid days.
+pub fn cover_amount(daily_cover: u64, days: u16) -> R<u64> {
     daily_cover
         .checked_mul(days as u64)
         .ok_or(SiopeError::Overflow)
+}
+
+/// The cover window: it opens after the pool's waiting period and runs `days` whole days.
+pub fn cover_window(now: i64, waiting_secs: i64, days: u16) -> R<(i64, i64)> {
+    let start = now.checked_add(waiting_secs).ok_or(SiopeError::Overflow)?;
+    let end = (days as i64)
+        .checked_mul(DAY)
+        .and_then(|len| start.checked_add(len))
+        .ok_or(SiopeError::Overflow)?;
+    Ok((start, end))
+}
+
+/// The faucet pays a wallet once per day; `last_claim` is None before its first claim.
+pub fn faucet_ready(last_claim: Option<i64>, now: i64) -> bool {
+    last_claim.is_none_or(|last| now >= last.saturating_add(DAY))
 }
 
 /// New policies may only add exposure while it stays within `max_exposure_bps` of liquidity.
@@ -110,6 +125,23 @@ mod tests {
     fn premium_is_bps_of_total_cover() {
         // 500 tUSDC/day for 30 days at 2% = 300 tUSDC
         assert_eq!(premium(500 * U, 30, 200).unwrap(), 300 * U);
+    }
+
+    #[test]
+    fn cover_window_opens_after_the_wait() {
+        assert_eq!(
+            cover_window(100, 3 * DAY, 2).unwrap(),
+            (100 + 3 * DAY, 100 + 5 * DAY)
+        );
+        assert_eq!(cover_window(100, 0, 1).unwrap(), (100, 100 + DAY));
+        assert_eq!(cover_window(i64::MAX, 1, 1), Err(SiopeError::Overflow));
+    }
+
+    #[test]
+    fn faucet_pays_once_a_day() {
+        assert!(faucet_ready(None, 0));
+        assert!(!faucet_ready(Some(1_000), 1_000 + DAY - 1));
+        assert!(faucet_ready(Some(1_000), 1_000 + DAY));
     }
 
     #[test]

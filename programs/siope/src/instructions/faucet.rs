@@ -6,7 +6,7 @@ use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token::{self, Mint, Token, TokenAccount, TransferChecked};
 
 use crate::error::SiopeError;
-use crate::rules::DAY;
+use crate::rules;
 use crate::state::{FAUCET_CLAIM_SEED, FAUCET_SEED, FaucetClaim, now};
 
 pub const FAUCET_AMOUNT: u64 = 10_000 * 1_000_000;
@@ -47,10 +47,8 @@ impl Faucet<'_> {
         let (faucet_bump, claim_bump) = bumps;
         let t = now()?;
         let c = &mut self.claim;
-        require!(
-            c.user == Pubkey::default() || t >= c.last_claim + DAY,
-            SiopeError::FaucetCooldown
-        );
+        let last = (c.user != Pubkey::default()).then_some(c.last_claim);
+        require!(rules::faucet_ready(last, t), SiopeError::FaucetCooldown);
         c.user = self.user.key();
         c.last_claim = t;
         c.bump = claim_bump;

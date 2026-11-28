@@ -8,9 +8,9 @@ use anchor_spl::associated_token::AssociatedToken;
 use anchor_spl::token::{Mint, Token, TokenAccount};
 use anchor_spl::token_2022::Token2022;
 
-use super::pay_into_pool;
 use super::policy::{CoverTerms, book_policy};
 use super::policy_nft::{NftAccounts, mint_policy_nft};
+use super::transfer_from_signer;
 use crate::error::SiopeError;
 use crate::state::{
     ISSUER_SEED, POLICY_MINT_SEED, POLICY_SEED, PREMIUM_SEED, Policy, Pool, PoolIssuer,
@@ -75,6 +75,7 @@ pub struct BuyPolicyFor<'info> {
         bump,
     )]
     pub receipt: Box<Account<'info, PremiumReceipt>>,
+    // jscpd:ignore-start (same policy accounts as BuyPolicy; Anchor needs them in each account list)
     #[account(
         init,
         payer = issuer,
@@ -89,6 +90,7 @@ pub struct BuyPolicyFor<'info> {
     /// CHECK: `holder`'s Token-2022 ATA for `policy_mint`; the ATA program checks the address.
     #[account(mut)]
     pub holder_nft: UncheckedAccount<'info>,
+    // jscpd:ignore-end
     /// CHECK: this district's DistrictRisk PDA (seeds checked), empty until priced.
     #[account(seeds = [RISK_SEED, pool.key().as_ref(), &order.cover.district_code.to_le_bytes()], bump)]
     pub district_risk: UncheckedAccount<'info>,
@@ -127,7 +129,7 @@ impl BuyPolicyFor<'_> {
             amount: premium,
             paid_at: now()?,
         });
-        pay_into_pool(
+        transfer_from_signer(
             &self.escrow,
             &self.issuer,
             &self.vault,

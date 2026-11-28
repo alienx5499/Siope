@@ -3,7 +3,7 @@
 use anchor_lang::prelude::*;
 use anchor_spl::token::{Mint, Token, TokenAccount};
 
-use super::{pay_from_pool, pay_into_pool, rule};
+use super::{pay_from_pool, rule, transfer_from_signer};
 use crate::error::SiopeError;
 use crate::rules;
 use crate::state::{LP_SEED, LpPosition, Pool};
@@ -56,7 +56,7 @@ impl DepositLiquidity<'_> {
         pos.owner = self.lp.key();
         pos.shares = pos.shares.checked_add(shares).ok_or(SiopeError::Overflow)?;
         pos.bump = bump;
-        pay_into_pool(
+        transfer_from_signer(
             &self.lp_token,
             &self.lp,
             &self.vault,
@@ -101,9 +101,15 @@ impl WithdrawLiquidity<'_> {
             pool.total_shares,
             pool.total_exposure,
         ))?;
-        pool.total_liquidity -= amount;
-        pool.total_shares -= shares;
-        self.position.shares -= shares;
+        // withdraw_amount bounds amount by liquidity and shares by the totals; checked anyway.
+        let (liquidity, total_shares, own) = (
+            pool.total_liquidity.checked_sub(amount),
+            pool.total_shares.checked_sub(shares),
+            self.position.shares.checked_sub(shares),
+        );
+        pool.total_liquidity = liquidity.ok_or(SiopeError::Overflow)?;
+        pool.total_shares = total_shares.ok_or(SiopeError::Overflow)?;
+        self.position.shares = own.ok_or(SiopeError::Overflow)?;
         pay_from_pool(
             &self.pool,
             &self.vault,

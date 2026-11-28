@@ -54,11 +54,11 @@ pub fn pay_from_pool<'info>(
     })
 }
 
-/// Moves `amount` from a signer's token account into the pool vault.
-pub fn pay_into_pool<'info>(
+/// Moves `amount` from a signer's token account to `to` (the pool vault, or a worker on refund).
+pub fn transfer_from_signer<'info>(
     from: &Account<'info, TokenAccount>,
     authority: &Signer<'info>,
-    vault: &Account<'info, TokenAccount>,
+    to: &Account<'info, TokenAccount>,
     mint: &Account<'info, Mint>,
     token_program: &Program<'info, Token>,
     amount: u64,
@@ -66,7 +66,7 @@ pub fn pay_into_pool<'info>(
     let accounts = TransferChecked {
         from: from.to_account_info(),
         mint: mint.to_account_info(),
-        to: vault.to_account_info(),
+        to: to.to_account_info(),
         authority: authority.to_account_info(),
     };
     token::transfer_checked(

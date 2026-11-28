@@ -6,7 +6,7 @@ use anchor_spl::token::{Mint, Token, TokenAccount};
 use anchor_spl::token_2022::Token2022;
 
 use super::policy_nft::{CloseNftAccounts, NftAccounts, close_policy_nft, mint_policy_nft};
-use super::{pay_into_pool, rule};
+use super::{rule, transfer_from_signer};
 use crate::error::SiopeError;
 use crate::rules;
 use crate::state::{
@@ -79,7 +79,7 @@ impl BuyPolicy<'_> {
             terms,
             bump,
         )?;
-        pay_into_pool(
+        transfer_from_signer(
             &self.holder_token,
             &self.holder,
             &self.vault,
@@ -133,7 +133,7 @@ pub fn book_policy(
         SiopeError::InvalidTerms
     );
     let t = pool.terms;
-    let cover = rule(rules::max_payout(c.daily_cover, c.days))?;
+    let cover = rule(rules::cover_amount(c.daily_cover, c.days))?;
     let bps = rules::district_premium_bps(district_bps(risk)?, t.premium_bps);
     let premium = rule(rules::premium(c.daily_cover, c.days, bps))?;
     require!(premium > 0, SiopeError::ZeroAmount);
@@ -148,15 +148,12 @@ pub fn book_policy(
         cover,
         t.max_exposure_bps,
     ))?;
+    let (start_ts, end_ts) = rule(rules::cover_window(now()?, t.waiting_secs, c.days))?;
     pool.total_liquidity = liquidity;
     pool.total_exposure = exposure;
-    pool.policy_count += 1;
-
-    let start_ts = now()?
-        .checked_add(t.waiting_secs)
-        .ok_or(SiopeError::Overflow)?;
-    let end_ts = start_ts
-        .checked_add(c.days as i64 * rules::DAY)
+    pool.policy_count = pool
+        .policy_count
+        .checked_add(1)
         .ok_or(SiopeError::Overflow)?;
     policy.set_inner(Policy {
         pool: pool.key(),
