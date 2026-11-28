@@ -19,7 +19,10 @@ fn buy_charges_the_district_rate_once_set() {
     let authority = env.authority.insecure_clone();
     env.set_risk(&authority, MUZAFFARPUR, 450).unwrap();
     let r: DistrictRisk = env.read(&risk_pda(&env.pool, MUZAFFARPUR));
-    assert_eq!((r.district_code, r.premium_bps, r.pool), (MUZAFFARPUR, 450, env.pool));
+    assert_eq!(
+        (r.district_code, r.premium_bps, r.pool),
+        (MUZAFFARPUR, 450, env.pool)
+    );
 
     let w = env.funded(100 * USDC);
     env.buy(&w, 1, MUZAFFARPUR, 30, 50 * USDC).unwrap();
@@ -50,7 +53,10 @@ fn district_rate_must_be_within_one_and_ten_thousand_bps() {
     let mut env = Env::new();
     let authority = env.authority.insecure_clone();
     assert_rejected(env.set_risk(&authority, MUZAFFARPUR, 0), "InvalidTerms");
-    assert_rejected(env.set_risk(&authority, MUZAFFARPUR, 10_001), "InvalidTerms");
+    assert_rejected(
+        env.set_risk(&authority, MUZAFFARPUR, 10_001),
+        "InvalidTerms",
+    );
     assert_rejected(env.set_risk(&authority, 0, 200), "InvalidTerms");
 }
 

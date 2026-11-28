@@ -140,37 +140,7 @@ fn event_from_another_pool_is_rejected() {
 #[test]
 fn policy_nft_cannot_be_transferred() {
     let (mut env, w, policy) = covered();
-    let mint = policy_mint_pda(&policy);
-    let buyer = env.funded(0);
-    let (from, to) = (ata22(&key(&w), &mint), ata22(&key(&buyer), &mint));
-    let t22 = anchor_spl::token_2022::ID;
-    // create the would-be buyer's Token-2022 account (ATA create, idempotent)
-    let create = vec![
-        (key(&buyer), true, true),
-        (to, false, true),
-        (key(&buyer), false, false),
-        (mint, false, false),
-        (anchor_lang::system_program::ID, false, false),
-        (t22, false, false),
-    ];
-    env.send_ix(anchor_spl::associated_token::ID, vec![1], create, &[&buyer])
-        .unwrap();
-    // TransferChecked(amount 1, decimals 0)
-    let mut data = vec![12u8];
-    data.extend_from_slice(&1u64.to_le_bytes());
-    data.push(0);
-    let metas = vec![
-        (from, false, true),
-        (mint, false, false),
-        (to, false, true),
-        (key(&w), true, false),
-    ];
-    let r = env.send_ix(t22, data, metas, &[&w]);
-    let e = r.unwrap_err();
-    assert!(
-        e.contains("Transfer is disabled for this mint"),
-        "transfer must fail: {e}"
-    );
+    assert_soulbound(env.try_transfer_nft(&w, policy));
 }
 
 #[test]

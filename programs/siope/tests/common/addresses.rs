@@ -55,3 +55,9 @@ pub fn ata22(owner: &Pubkey, mint: &Pubkey) -> Pubkey {
 pub fn risk_pda(pool: &Pubkey, district: u32) -> Pubkey {
     pda(&[RISK_SEED, pool.as_ref(), &district.to_le_bytes()])
 }
+pub fn issuer_pda(pool: &Pubkey) -> Pubkey {
+    pda(&[ISSUER_SEED, pool.as_ref()])
+}
+pub fn premium_pda(reference: &[u8; 32]) -> Pubkey {
+    pda(&[PREMIUM_SEED, reference])
+}

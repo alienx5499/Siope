@@ -2,8 +2,11 @@
 #![allow(dead_code)]
 
 mod addresses;
+mod issuer;
 mod ix;
 
+#[allow(unused_imports)]
+pub use issuer::assert_soulbound;
 pub use ix::assert_rejected;
 use ix::cu_limit;
 
