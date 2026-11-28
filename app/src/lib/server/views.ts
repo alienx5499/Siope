@@ -98,10 +98,13 @@ export async function findEvent(address: string): Promise<EventRow | null> {
 
 let art: Promise<string> | null = null;
 
-/** The card art embedded as a data URI: an SVG shown through <img> cannot load external images. */
+/**
+ * The card art embedded as a data URI: an SVG shown through <img> cannot load external images.
+ * card-art.jpg is a 1024 px copy of the art.webp master: the card is 1024 px and resvg (PNG snapshots) cannot decode WebP.
+ */
 export function artDataUri(): Promise<string> {
-  art ??= readFile(join(process.cwd(), "public", "nft", "art.webp")).then(
-    (b) => `data:image/webp;base64,${b.toString("base64")}`,
+  art ??= readFile(join(process.cwd(), "public", "nft", "card-art.jpg")).then(
+    (b) => `data:image/jpeg;base64,${b.toString("base64")}`,
     () => "", // no art yet: the renderer draws its calm placeholder
   );
   return art;
