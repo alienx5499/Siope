@@ -16,11 +16,13 @@ export default async function PolicyPage({ params }: { params: Promise<{ address
   const d = districtByCode(p.districtCode);
   return (
     <section className="wrap section grid2">
+      <figure className="plate">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img className="card-img" src={`/api/policy/${address}/image.svg`} alt={`Policy card No. ${p.serial} for ${d?.name ?? p.districtCode}`} width={1024} height={1024} />
-      <div>
+      </figure>
+      <div className="page-head">
         <div className="kicker">Policy No. {String(p.serial).padStart(6, "0")} · {found.pool} pool</div>
-        <h1 style={{ margin: "12px 0 16px" }}>{d?.name ?? p.districtCode}</h1>
+        <h1>{d?.name ?? p.districtCode}</h1>
         <dl>
           <div className="stat"><dt>State</dt><dd>{d?.state}</dd></div>
           <div className="stat"><dt>Cover window</dt><dd>{istDate(p.startTs)} to {istDate(p.endTs)}</dd></div>

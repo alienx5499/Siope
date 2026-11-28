@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { deployed } from "@/lib/server/deps";
 import { poolStats } from "@/lib/server/views";
 import { Liquidity } from "@/components/Liquidity";
@@ -9,9 +10,12 @@ export default async function Pool() {
   const s = await poolStats("main");
   return (
     <section className="wrap section grid2">
-      <div>
-        <div className="kicker">Liquidity</div>
-        <h1 style={{ margin: "12px 0 16px" }}>The pool that pays</h1>
+      <div className="page-head">
+        <figure className="plate">
+          <Image src="/art/pool.webp" alt="A deep stone stepwell at dusk with a closed sluice gate and a channel leading to the town" width={1600} height={900} sizes="(max-width: 860px) 100vw, 560px" priority />
+        </figure>
+        <div className="kicker" style={{ marginTop: 32 }}>Liquidity</div>
+        <h1>The pool that pays</h1>
         <dl>
           <div className="stat"><dt>Liquidity</dt><dd>{s.liquidity} tUSDC</dd></div>
           <div className="stat"><dt>Open cover (exposure)</dt><dd>{s.exposure} tUSDC</dd></div>

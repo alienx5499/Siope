@@ -14,9 +14,9 @@ export default async function EventPage({ params }: { params: Promise<{ event: s
   const order = row?.order;
   return (
     <section className="wrap section grid2">
-      <div>
+      <div className="page-head">
         <div className="kicker">Event {e.replay && <span className="tag replay">REPLAY</span>}</div>
-        <h1 style={{ margin: "12px 0 16px" }}>
+        <h1>
           {e.district}, {e.state}
         </h1>
         <dl>

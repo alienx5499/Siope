@@ -1,6 +1,7 @@
 "use client";
 // Fetches the district outlines after the page loads and shows a tooltip for the hovered district.
 import { useEffect, useState, type PointerEvent } from "react";
+import { Arcs } from "./Arcs";
 
 type HeatShape = { d: string; s: number; t: [string, string, string, string] };
 type Data = { w: number; h: number; shapes: HeatShape[] };
@@ -24,7 +25,13 @@ export function HeatmapMap({ label }: { label: string }) {
     setTip({ x, y: e.clientY - box.top, flip: x > box.width / 2, t: data.shapes[Number(i)].t });
   }
 
-  if (failed) return <p className="note">The map could not load. The table below has the same numbers.</p>;
+  if (failed)
+    return (
+      <div className="empty">
+        <Arcs off />
+        <p>The map could not load. The table below has the same numbers.</p>
+      </div>
+    );
   return (
     <div className="heat-svg" onPointerMove={move} onPointerLeave={() => setTip(null)}>
       <svg viewBox={`0 0 ${data?.w ?? 600} ${data?.h ?? 680}`} role="img" aria-label={label}>

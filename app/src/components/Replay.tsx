@@ -59,10 +59,14 @@ export function Replay({ options, wallet }: { options: ReplayOption[]; wallet?: 
           ))}
           <p>{result.payouts.length} {result.payouts.length === 1 ? "policy" : "policies"} paid with no claim filed.</p>
           {mine.map((p) => (
-            <p key={p.signature}>
+            <p key={p.signature} className="payout">
+              {/* eslint-disable-next-line @next/next/no-img-element -- small sprite */}
+              <img className="slip" src="/art/sprites/slip.webp" alt="" width={200} height={157} />
+              <span>
               <strong>{formatTusdc(BigInt(p.amount))} tUSDC</strong> to your wallet · <a href={explorerTx(p.signature)} target="_blank" rel="noreferrer">payout tx</a> ·{" "}
               {p.voiceUrl.includes(".mp3") ? <audio controls src={p.voiceUrl} /> : <a href={p.voiceUrl}>voice note script (add ELEVENLABS_API_KEY for audio)</a>} ·{" "}
               <Link href={`/policy/${p.policy}`}>policy card</Link>
+              </span>
             </p>
           ))}
         </div>
