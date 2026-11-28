@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { handlePollarWebhook } from "../src/flows/pollar-webhook";
 import { settleOrder } from "../src/flows/sponsored";
-import type { CoverIssuer, CoverOrder, OrderStore } from "../src/flows/interfaces";
+import type { CoverIssuer, CoverOrder, OrderStore, PaymentReceipt } from "../src/flows/interfaces";
 import { pollarSignature, verifyPollarSignature } from "../src/model/pollar-webhook";
 import type { TokenTransfer } from "../src/model/sponsored";
 
@@ -21,15 +21,17 @@ function world() {
     get: async (id) => orders.get(id) ?? null,
     latestOpen: async (h) => [...orders.values()].find((o) => o.holder === h && !o.signature) ?? null,
     settle: async (id, signature, policy) => void orders.set(id, { ...orders.get(id)!, signature, policy }),
+    refunded: async (id, signature, refund) => void orders.set(id, { ...orders.get(id)!, signature, refund }),
   };
-  const receipts = new Map<string, { policy: string; holder: string }>();
+  const receipts = new Map<string, PaymentReceipt>();
   let buys = 0;
   const issuer: CoverIssuer = {
     address: I,
     mint: M,
     premium: async () => 30n,
     receipt: async (r) => receipts.get(r.join()) ?? null,
-    buyFor: async (o) => (buys++, receipts.set(o.reference.join(), { policy: "pol1", holder: o.holder }), { policy: "pol1", signature: "buy1" }),
+    buyFor: async (o) => (buys++, receipts.set(o.reference.join(), { policy: "pol1", holder: o.holder, refunded: false }), { state: "issued", policy: "pol1", signature: "buy1" }),
+    refund: async () => Promise.reject(new Error("no refund expected")),
   };
   const seen = new Set<string>();
   const deps = {

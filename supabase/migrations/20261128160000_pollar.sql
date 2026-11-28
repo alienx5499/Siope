@@ -50,3 +50,7 @@ create table if not exists public.pollar_webhook_events (
 );
 alter table public.pollar_webhook_events enable row level security;
 revoke all on public.pollar_faucet, public.pollar_orders, public.pollar_webhook_events from anon, authenticated;
+
+-- A paid order the program refused: the payment went back to the worker (refund_premium) and why.
+alter table public.pollar_orders add column if not exists refund_reason text;
+alter table public.pollar_orders add column if not exists refund_signature text;

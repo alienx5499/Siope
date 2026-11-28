@@ -117,15 +117,24 @@ export interface TransferReader {
 
 export type IssueOrder = BuyRequest & { reference: Uint8Array; paid: bigint };
 
+/** What the chain recorded for a payment reference: the policy it bought, or that it was refunded. */
+export type PaymentReceipt = { holder: string; policy: string | null; refunded: boolean };
+
+export type IssueOutcome = { state: "issued"; policy: string; signature: string } | { state: "refused"; reason: string };
+
+export type PremiumRefund = { holder: string; reference: Uint8Array; amount: bigint };
+
 /** The pool's issuer key: buys cover for a wallet that paid it the premium (`buy_policy_for`). */
 export interface CoverIssuer {
   readonly address: string;
   readonly mint: string;
   /** Premium the program will charge, from the pool's terms and the district's rate on chain. */
   premium(districtCode: number, days: number, dailyCover: bigint): Promise<bigint>;
-  /** The policy a reference already paid for, if any. */
-  receipt(reference: Uint8Array): Promise<{ policy: string; holder: string } | null>;
-  buyFor(order: IssueOrder): Promise<{ policy: string; signature: string }>;
+  receipt(reference: Uint8Array): Promise<PaymentReceipt | null>;
+  /** "refused" when the program turns the order down (pool full, bad terms); throws on anything else. */
+  buyFor(order: IssueOrder): Promise<IssueOutcome>;
+  /** Sends a payment back from the issuer's escrow (`refund_premium`); the chain allows one per reference. */
+  refund(r: PremiumRefund): Promise<string>;
 }
 
 /** Server-signed test-token sends for wallets that cannot sign the on-chain faucet. */
@@ -140,7 +149,17 @@ export interface FaucetLimiter {
 }
 
 /** A quoted purchase for a Pollar wallet: the premium is fixed before the worker pays it. */
-export type CoverOrder = BuyRequest & { id: string; pool: string; premium: bigint; signature?: string; policy?: string };
+export type CoverOrder = BuyRequest & {
+  id: string;
+  pool: string;
+  premium: bigint;
+  signature?: string;
+  policy?: string;
+  /** Set when the payment went back to the worker; `signature` is the refund transaction. */
+  refund?: OrderRefund;
+};
+
+export type OrderRefund = { reason: string; signature?: string };
 
 export interface OrderStore {
   create(o: CoverOrder): Promise<void>;
@@ -148,6 +167,8 @@ export interface OrderStore {
   /** The holder's newest order that has no payment yet (webhook path). */
   latestOpen(holder: string): Promise<CoverOrder | null>;
   settle(id: string, signature: string, policy: string): Promise<void>;
+  /** Marks the order paid by `signature` and refunded, with the reason the cover was refused. */
+  refunded(id: string, signature: string, refund: OrderRefund): Promise<void>;
 }
 
 /** Remembers webhook deliveries; false when this id was already handled. */

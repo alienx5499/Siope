@@ -20,6 +20,8 @@ import { readFile } from "node:fs/promises";
 
 /** buy_policy writes the policy NFT's metadata field by field (about 210k CU). */
 export const CU_LIMIT = 400_000;
+/** `send` puts the compute limit first, so the caller's instructions start at this index. */
+export const FIRST_IX = 1;
 
 export type Cluster = { rpc: string; ws?: string };
 

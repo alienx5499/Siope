@@ -1,21 +1,24 @@
 // Cover orders and webhook deliveries for Pollar wallets: Supabase tables (service role) in production,
 // process memory when Supabase is not configured.
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
-import type { CoverOrder, EventLog, OrderStore } from "@siope/core/flows/interfaces";
+import type { CoverOrder, EventLog, OrderRefund, OrderStore } from "@siope/core/flows/interfaces";
 
 type Row = {
   id: string; holder: string; pool: string; district_code: number; state_code: number; days: number;
   daily_cover: string; premium: string; signature: string | null; policy: string | null;
+  refund_reason: string | null; refund_signature: string | null;
 };
 
 const toRow = (o: CoverOrder): Row => ({
   id: o.id, holder: o.holder, pool: o.pool, district_code: o.districtCode, state_code: o.stateCode, days: o.days,
   daily_cover: o.dailyCover.toString(), premium: o.premium.toString(), signature: o.signature ?? null, policy: o.policy ?? null,
+  refund_reason: o.refund?.reason ?? null, refund_signature: o.refund?.signature ?? null,
 });
 
 const fromRow = (r: Row): CoverOrder => ({
   id: r.id, holder: r.holder, pool: r.pool, districtCode: r.district_code, stateCode: r.state_code, days: r.days,
   dailyCover: BigInt(r.daily_cover), premium: BigInt(r.premium), signature: r.signature ?? undefined, policy: r.policy ?? undefined,
+  refund: r.refund_reason == null ? undefined : { reason: r.refund_reason, signature: r.refund_signature ?? undefined },
 });
 
 async function must<T>(q: PromiseLike<{ data: T | null; error: { message: string; code?: string } | null }>, what: string): Promise<T | null> {
@@ -49,6 +52,11 @@ export class SupabaseOrders implements OrderStore, EventLog {
     await must(this.db.from("pollar_orders").update({ signature, policy }).eq("id", id), "settle order");
   }
 
+  async refunded(id: string, signature: string, refund: OrderRefund): Promise<void> {
+    const row = { signature, refund_reason: refund.reason, refund_signature: refund.signature ?? null };
+    await must(this.db.from("pollar_orders").update(row).eq("id", id), "record refund");
+  }
+
   async firstSeen(id: string): Promise<boolean> {
     const { error } = await this.db.from("pollar_webhook_events").insert({ id });
     if (!error) return true;
@@ -74,6 +82,10 @@ export class MemoryOrders implements OrderStore, EventLog {
   async settle(id: string, signature: string, policy: string): Promise<void> {
     const o = this.orders.get(id);
     if (o) this.orders.set(id, { ...o, signature, policy });
+  }
+  async refunded(id: string, signature: string, refund: OrderRefund): Promise<void> {
+    const o = this.orders.get(id);
+    if (o) this.orders.set(id, { ...o, signature, refund });
   }
   async firstSeen(id: string): Promise<boolean> {
     if (this.seen.has(id)) return false;
