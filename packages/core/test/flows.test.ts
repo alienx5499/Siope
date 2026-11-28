@@ -101,7 +101,7 @@ describe("assistant tools", () => {
   const reader = { policiesInDistrict: async () => [], policiesOf: async () => [], events: async () => [], hasReceipt: async () => false };
   let built: unknown;
   const tx = { buyPolicy: async (r: unknown) => ((built = r), { transaction: "AAAA", policy: "P" }) };
-  const deps = { reader, tx, terms, riskDaysPerYear: { 35: 10 }, now: () => 1_795_000_000 };
+  const deps = { pools: { main: reader, demo: reader }, tx, terms, riskDaysPerYear: { 35: 10 }, now: () => 1_795_000_000 };
 
   test("quote by name, priced by the district's shutdown history", () => {
     // Kapurthala: 10 shutdown days a year = 411 bps of 140 cover

@@ -10,7 +10,7 @@ export async function assistantDeps(): Promise<AssistantDeps> {
   const pool = await d.readers.demo.poolState();
   const t = pool.terms;
   return {
-    reader: d.readers.demo,
+    pools: d.readers,
     tx: d.tx,
     terms: {
       premiumBps: t.premiumBps,
