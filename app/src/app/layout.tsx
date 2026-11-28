@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
+import Image from "next/image";
 import Link from "next/link";
 import { Providers } from "@/components/Providers";
 import { ConnectWallet } from "@/components/ConnectWallet";
@@ -26,7 +27,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <header className="masthead">
             <div className="wrap">
               <Link href="/" className="wordmark">
-                Siope<span>.</span>
+                <Image className="mark light" src="/logo-light.png" alt="" width={30} height={30} priority />
+                <Image className="mark dark" src="/logo-dark.png" alt="" width={30} height={30} priority />
+                Siope
               </Link>
               <nav className="nav" aria-label="Main">
                 <Link href="/demo">Try the demo</Link>
