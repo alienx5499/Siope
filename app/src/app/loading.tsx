@@ -1,11 +1,6 @@
-import { Arcs } from "@/components/Arcs";
+import { LogoLoader } from "@/components/LogoLoader";
 
-// Shown while a page reads the chain: the arcs come up, break into dots and come back.
+// Shown when a route takes longer than 300 ms; a fast route never shows it.
 export default function Loading() {
-  return (
-    <div className="loader" role="status">
-      <Arcs />
-      <p>Reading devnet…</p>
-    </div>
-  );
+  return <LogoLoader label="Reading devnet…" />;
 }

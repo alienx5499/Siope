@@ -7,7 +7,7 @@ export type TxState = { busy: boolean; message: string; error: boolean; signatur
 export function useTx() {
   const [state, setState] = useState<TxState>({ busy: false, message: "", error: false });
   async function run(label: string, fn: () => Promise<string | void>) {
-    setState({ busy: true, message: `${label}…`, error: false });
+    setState({ busy: true, message: `${label}: confirming the transaction on devnet…`, error: false });
     try {
       const signature = (await fn()) || undefined;
       setState({ busy: false, message: `${label}: done.`, error: false, signature });

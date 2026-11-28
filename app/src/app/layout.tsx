@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Providers } from "@/components/Providers";
 import { SiteHeader } from "@/components/SiteHeader";
 import { Arcs } from "@/components/Arcs";
+import { BootLoader } from "@/components/BootLoader";
 import "./globals.css";
 import "./chrome.css";
 import "./pieces.css";
@@ -22,6 +23,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
       <body>
+        <BootLoader />
         <Providers>
           <div className="banner">
             <div className="inner">

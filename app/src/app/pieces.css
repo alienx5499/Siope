@@ -102,15 +102,47 @@
 .heat-table td { font-family: var(--mono); }
 .heatmap .note { margin: 0; }
 
-/* Loader: the arcs come up one by one, then break into dots, then come back. Fixed size, no layout shift. */
+/* Loader: the Siope logo draws itself. The seal dot presses in, the three arcs draw on one by one, the outer
+   two break into dashes and dots, the ring closes. Unanimated (reduced motion) every shape rests as the finished
+   logo. Each size has a fixed box, so showing or hiding it never shifts the layout. */
 .loader { display: grid; place-items: center; gap: 12px; min-height: 52vh; padding: 48px 16px; text-align: center; }
-.loader .arcs { width: 88px; color: var(--ink); }
-.loader .arcs path { animation: arc-up 2.4s var(--ease) infinite both; }
-.loader .arcs path:nth-of-type(2) { animation-delay: 0.2s; }
-.loader .arcs path:nth-of-type(3) { animation-delay: 0.4s; }
-.loader .arcs circle { fill: var(--seal); }
 .loader p { margin: 0; font-family: var(--serif); font-size: 1.3rem; color: var(--ink-2); }
-@keyframes arc-up { 0%, 8% { opacity: 0; } 22%, 70% { opacity: 1; stroke-dasharray: 40 0; } 80%, 100% { opacity: 0.6; stroke-dasharray: 0.5 4.5; } }
+.ldr { display: grid; place-items: center; align-content: center; gap: 12px; text-align: center; color: var(--ink); --ldr-size: 88px; }
+.ldr p { margin: 0; min-height: 1.4em; font-family: var(--serif); font-size: 1.3rem; color: var(--ink-2); }
+.ldr-mark { display: block; width: var(--ldr-size); height: var(--ldr-size); }
+.ldr-page { min-height: 52vh; padding: 48px 16px; }
+.ldr-panel { height: 220px; padding: 16px; --ldr-size: 64px; }
+.ldr-panel p { font-size: 1.05rem; }
+.ldr-inline { display: flex; align-items: center; justify-content: flex-start; gap: 10px; min-height: 36px; margin-top: 16px; text-align: left; --ldr-size: 28px; }
+.ldr-inline p { min-height: 0; font-family: var(--sans); font-size: 0.94rem; }
+.ldr-boot { position: fixed; inset: 0; z-index: 100; background: var(--paper); --ldr-size: 96px; transition: opacity 280ms var(--ease);
+  /* shown only after 300 ms, out of the way after 6 s if scripts never run; a delay, not motion, so it beats the reduced-motion reset */
+  animation: ldr-boot-in 1ms 300ms both, ldr-boot-out 1ms 6s forwards !important; }
+.ldr-boot[data-state="fading"] { opacity: 0; pointer-events: none; }
+.ldr-boot .logo-mark * { animation-delay: 300ms; }
+@keyframes ldr-boot-in { from { visibility: hidden; } to { visibility: visible; } }
+@keyframes ldr-boot-out { to { visibility: hidden; } }
+
+.logo-mark { display: block; width: 100%; height: 100%; overflow: visible; }
+.logo-mark path, .lm-ring { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; }
+.lm-seal { fill: var(--seal); transform-box: fill-box; transform-origin: center; animation: lm-seal 2.8s var(--ease) infinite both; }
+.lm-draw, .lm-ring { stroke-dasharray: 1 1; }
+.lm-a2, .lm-a3 { opacity: 0; }
+.lm-dashes { stroke-dasharray: 14 10 15 12 15 10 14 99; }
+.lm-dots { stroke-width: 4.6; stroke-dasharray: 0 13.99; }
+.lm-a1 { animation: lm-a1 2.8s linear infinite both; }
+.lm-a2 { animation: lm-a2 2.8s linear infinite both; }
+.lm-dashes { animation: lm-dashes 2.8s linear infinite both; }
+.lm-a3 { animation: lm-a3 2.8s linear infinite both; }
+.lm-dots { animation: lm-dots 2.8s linear infinite both; }
+.lm-ring { animation: lm-ring 2.8s linear infinite both; }
+@keyframes lm-seal { 0% { opacity: 0; transform: scale(1.7); } 9% { opacity: 1; transform: scale(0.88); } 13%, 93% { opacity: 1; transform: none; } 100% { opacity: 0; transform: none; } }
+@keyframes lm-a1 { 0%, 12% { opacity: 0; stroke-dashoffset: 1; } 12.5% { opacity: 1; stroke-dashoffset: 1; } 27%, 93% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }
+@keyframes lm-a2 { 0%, 28% { opacity: 0; stroke-dashoffset: 1; } 28.5% { opacity: 1; stroke-dashoffset: 1; } 42%, 44% { opacity: 1; stroke-dashoffset: 0; } 50%, 100% { opacity: 0; stroke-dashoffset: 0; } }
+@keyframes lm-dashes { 0%, 44% { opacity: 0; } 50%, 93% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes lm-a3 { 0%, 50% { opacity: 0; stroke-dashoffset: 1; } 50.5% { opacity: 1; stroke-dashoffset: 1; } 62%, 64% { opacity: 1; stroke-dashoffset: 0; } 70%, 100% { opacity: 0; stroke-dashoffset: 0; } }
+@keyframes lm-dots { 0%, 64% { opacity: 0; } 70%, 93% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes lm-ring { 0%, 70% { opacity: 0; stroke-dashoffset: 1; } 70.5% { opacity: 1; stroke-dashoffset: 1; } 88%, 93% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }
 
 /* 404: the problem plate under the text, with the rider waiting at its edge. */
 .lost { padding: clamp(40px, 8vh, 96px) 0 0; }
