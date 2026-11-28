@@ -1,6 +1,6 @@
 // The agent's language behaviour is set by config: these checks fail if a change brings back mixed replies.
 import { describe, expect, test } from "bun:test";
-import { SYSTEM_PROMPT, TOOLS, agentBody } from "../../elevenlabs/agent";
+import { SYSTEM_PROMPT, TOOLS, TTS_MODEL, agentBody } from "../../elevenlabs/agent";
 
 const body = agentBody("v1", ["t1"]);
 const agent = body.conversation_config.agent;
@@ -16,11 +16,13 @@ const CASES = [
 const scriptOf = (text: string) => (/[ऀ-ॿ]/.test(text) ? "hi" : "en");
 
 describe("agent language", () => {
-  test("starts in English, switches per question with the language detection tool, never Hinglish", () => {
-    expect(agent.language).toBe("en");
+  test("Hindi default on one multilingual model and the Hindi voice, English as a preset, never Hinglish", () => {
+    expect(agent.language).toBe("hi");
     expect(agent.hinglish_mode).toBe(false);
     expect(agent.prompt.built_in_tools.language_detection.params.system_tool_type).toBe("language_detection");
-    expect(Object.keys(body.conversation_config.language_presets)).toEqual(["hi"]);
+    expect(Object.keys(body.conversation_config.language_presets)).toEqual(["en"]);
+    expect(body.conversation_config.tts).toEqual({ model_id: TTS_MODEL, voice_id: "v1" });
+    expect(TTS_MODEL).toMatch(/^eleven_(turbo|flash)_v2_5$/);
   });
 
   test.each(CASES)("$q can be answered in its own language", ({ q, lang }) => {

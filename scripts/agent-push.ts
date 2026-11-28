@@ -1,5 +1,6 @@
 // Creates or updates the Siope Sahayak agent and its server tools from elevenlabs/agent.ts.
-// `bun run agent:push -- --base-url https://<deployed-app>` (falls back to APP_URL). Needs ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID.
+// `bun run agent:push -- --base-url https://<deployed-app>` (falls back to APP_URL). Needs ELEVENLABS_API_KEY + ELEVENLABS_VOICE_ID
+// (the Hindi voice), used for both languages.
 // Tools are matched by name and the agent by ELEVENLABS_AGENT_ID (or by name), so reruns update in place.
 import { readFile, writeFile } from "node:fs/promises";
 import { agentBody, toolConfigs } from "../elevenlabs/agent";

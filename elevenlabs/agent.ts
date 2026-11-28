@@ -62,13 +62,19 @@ export function toolConfigs(appUrl: string): { name: string }[] {
 // coloured English answers.
 export const LANGUAGE_DETECTION = { type: "system", name: "language_detection", description: "", params: { system_tool_type: "language_detection" } };
 
+// Hindi is the default language so every line, the bilingual greeting included, is spoken by a multilingual
+// v2.5 model in the Hindi voice. An English-default agent must use an English-only v2 model, which reads
+// Devanagari with an English accent. The Hindi voice is verified on eleven_turbo_v2_5 (GET /v1/voices/<id>).
+export const TTS_MODEL = "eleven_turbo_v2_5";
+
+/** `voiceId`: the Hindi voice (ELEVENLABS_VOICE_ID); the multilingual model speaks English with it too. */
 export function agentBody(voiceId: string, toolIds: string[]) {
   return {
     name: "Siope Sahayak",
     conversation_config: {
       agent: {
         first_message: "नमस्ते, मैं सियोपे सहायक हूँ। Hello, I'm Siope Sahayak. Ask me about your policy or cover, in Hindi or English.",
-        language: "en",
+        language: "hi",
         hinglish_mode: false,
         prompt: {
           prompt: SYSTEM_PROMPT,
@@ -78,9 +84,9 @@ export function agentBody(voiceId: string, toolIds: string[]) {
           built_in_tools: { language_detection: LANGUAGE_DETECTION },
         },
       },
-      language_presets: { hi: { overrides: { agent: { language: "hi" } } } },
+      language_presets: { en: { overrides: { agent: { language: "en" } } } },
       asr: { quality: "high", user_input_audio_format: "pcm_16000" },
-      tts: { model_id: process.env.ELEVENLABS_AGENT_TTS_MODEL ?? "eleven_flash_v2_5", voice_id: voiceId },
+      tts: { model_id: TTS_MODEL, voice_id: voiceId },
       conversation: { max_duration_seconds: 300 },
     },
     platform_settings: { auth: { enable_auth: true } },
