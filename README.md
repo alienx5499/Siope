@@ -212,6 +212,7 @@ bun run dev                       # app on http://localhost:3000
 bun run sflc unpack               # restore the raw tracker pages (no credits)
 bun run sflc build                # rebuild shutdowns.json and risk.json from them
 bun run risk:push --dry           # print each district's premium_bps (drop --dry to write them on chain)
+bun run program:upgrade --dry-run # upgrade the program in place, then write district rates (drop --dry-run to send)
 SUPABASE_ACCESS_TOKEN=... bun run db setup   # apply the migration, keep Solana sign-in on, add redirect URLs
 bun run db load                   # SFLC rows, evidence archive, policy index from both pools
 bun run live:check voice          # voice note: synthesise, store privately, read back by signed link
