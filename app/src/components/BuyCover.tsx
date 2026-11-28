@@ -3,6 +3,7 @@
 // A Pollar wallet pays the premium in a plain tUSDC transfer and Siope's issuer buys the policy for it.
 import { useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { Address } from "@solana/kit";
 import { buyIx, newNonce } from "@siope/adapters/solana/actions";
 import { fieldValue, quote, type PoolTerms } from "@siope/core/model/cover";
@@ -10,7 +11,7 @@ import { DISTRICTS } from "@siope/core/model/districts";
 import { districtTerms } from "@siope/core/model/risk";
 import { formatTusdc, toMicro } from "@siope/core/model/money";
 import { istDate } from "@siope/core/model/card/format";
-import { sendWithWallet } from "@/lib/client/tx";
+import { confirmSignature, sendWithWallet } from "@/lib/client/tx";
 import { usePollarWorker } from "@/lib/client/pollar";
 import { buyWithPollar } from "@/lib/client/pollar-cover";
 import { useSigner } from "@/lib/client/wallet";
@@ -25,6 +26,7 @@ export function BuyCover({ pool, mint, terms: poolTerms, risk, defaultDistrict =
   const worker = usePollarWorker();
   const viaPollar = !signer && Boolean(worker.wallet);
   const { state, run } = useTx();
+  const router = useRouter();
   const [district, setDistrict] = useState(defaultDistrict);
   const [days, setDays] = useState(7);
   const [daily, setDaily] = useState(500);
@@ -34,16 +36,26 @@ export function BuyCover({ pool, mint, terms: poolTerms, risk, defaultDistrict =
   const [now] = useState(() => Math.floor(Date.now() / 1000));
   const q = useMemo(() => quote(terms, toMicro(daily), days, now), [terms, daily, days, now]);
 
-  async function buy() {
+  /** Confirmed on chain: open the policy page at once (its card image loads there). */
+  function issued(policy: string, progress: (m: string) => void) {
+    setPolicy(policy);
+    progress("Issued. Opening your policy card…");
+    router.push(`/policy/${policy}`);
+  }
+
+  async function buy(progress: (m: string) => void) {
     if (viaPollar) {
-      const r = await buyWithPollar(worker.pay, { pool, districtCode: d.lgd, days, daily });
-      setPolicy(r.policy);
+      const r = await buyWithPollar(worker.pay, { pool, districtCode: d.lgd, days, daily }, progress);
+      issued(r.policy, progress);
       return r.signature;
     }
     const ref = { pool: pool as Address, mint: mint as Address };
     const { instruction, policy } = await buyIx(signer!, ref, { districtCode: d.lgd, stateCode: d.stateLgd, days, dailyCover: toMicro(daily) }, newNonce());
+    progress("Your wallet is asking you to sign the purchase…");
     const sig = await sendWithWallet(signer!, [instruction]);
-    setPolicy(policy);
+    progress("Sent. Devnet is confirming it, usually within two seconds…");
+    await confirmSignature(sig);
+    issued(policy, progress);
     return sig;
   }
 

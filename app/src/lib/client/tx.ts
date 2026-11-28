@@ -13,6 +13,8 @@ import {
   type TransactionSendingSigner,
 } from "@solana/kit";
 import { getSetComputeUnitLimitInstruction } from "@solana-program/compute-budget";
+import { pollUntil } from "@siope/core/flows/concurrency";
+import { CONFIRM_POLL, confirmedStatus } from "@siope/adapters/solana/confirm";
 
 export const rpc = createSolanaRpc(process.env.NEXT_PUBLIC_SOLANA_RPC_URL ?? "https://api.devnet.solana.com");
 const CU_LIMIT = 400_000;
@@ -27,6 +29,12 @@ export async function sendWithWallet(signer: TransactionSendingSigner, instructi
   );
   const signature = await signAndSendTransactionMessageWithSigners(message);
   return getBase58Decoder().decode(signature);
+}
+
+/** Waits until devnet confirms `signature`, so the next page can read what it wrote. Throws if it failed. */
+export async function confirmSignature(signature: string): Promise<void> {
+  const ok = await pollUntil(async () => confirmedStatus(signature, (await rpc.getSignatureStatuses([signature as never]).send()).value[0]), CONFIRM_POLL);
+  if (!ok) throw new Error(`Sent, but devnet has not confirmed ${signature} after a minute. Check it on Solana Explorer before trying again.`);
 }
 
 export const explorerTx = (sig: string) => `https://explorer.solana.com/tx/${sig}?cluster=devnet`;
