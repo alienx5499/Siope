@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { eventRows, poolStats } from "@/lib/server/views";
 import { features } from "@/lib/server/deps";
@@ -13,17 +14,48 @@ export default async function Home() {
   const [main, demo, events] = await Promise.all([poolStats("main"), poolStats("demo"), eventRows("demo")]);
   return (
     <>
-      <section className="wrap hero">
-        <div className="kicker">Devnet prototype · India · Solana</div>
-        <h1>When the internet is switched off, the day&rsquo;s pay should still arrive.</h1>
+      <section className="hero-art">
+        <Image className="art light" src="/art/hero-plate-light.webp" alt="A small Indian district town at dusk: a stone stepwell, flat roofs and one tall signal tower" fill priority sizes="100vw" />
+        <Image className="art dark" src="/art/hero-plate-dark.webp" alt="" fill priority sizes="100vw" />
+        <div className="wrap hero-copy">
+          <div className="kicker">Devnet prototype · India · Solana</div>
+          <h1>When the internet is switched off, the day&rsquo;s pay should still arrive.</h1>
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
+            <Link className="btn seal" href="/demo">Try the demo</Link>
+            <Link className="btn ghost" href="/events">See confirmed events</Link>
+          </div>
+        </div>
+      </section>
+      <section className="wrap hero-lede">
         <p className="lede">
           India ordered 65 internet shutdowns in 2025. A delivery rider in a district under a shutdown order can&rsquo;t take orders that day. Siope is a mutual cover pool: a worker
           buys a day-rate cover for their district, two independent attestors confirm the published order from the public tracker, and the program pays every matching policy. Nobody
           files a claim.
         </p>
-        <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
-          <Link className="btn seal" href="/demo">Try the demo</Link>
-          <Link className="btn ghost" href="/events">See confirmed events</Link>
+      </section>
+
+      <section className="section">
+        <div className="wrap grid2">
+          <Image className="figure-img" src="/art/problem.webp" alt="An empty market lane at dusk: dark shopfronts, a blank notice pinned to a board, the signal tower far away" width={2400} height={1351} sizes="(max-width: 860px) 100vw, 560px" />
+          <div>
+            <div className="kicker">Why</div>
+            <h2 style={{ margin: "10px 0 20px" }}>One order, and the app that pays the day goes quiet</h2>
+            <p>
+              India had 65 internet shutdowns in 2025, the most of any democracy (<a href="https://www.accessnow.org/internet-shutdowns-2025/">Access Now, KeepItOn</a>). A shutdown order cuts a delivery rider or cab driver off from the app that
+              pays them. Voice calls still work, mobile data does not.
+            </p>
+            <p className="note">
+              Automatic payouts on a public trigger already work for Indian informal workers: SEWA&rsquo;s heat cover paid more than 46,000 women after the May 2024 heatwaves (<a href="https://www.npr.org/sections/goats-and-soda/2025/07/16/g-s1-76948/hot-temperatures-insurance-gig-workers-india">NPR</a>). I
+              could not find any cover that pays for lost connectivity.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <div className="kicker">How it works</div>
+          <Image className="figure-img wide" src="/art/how-it-works.webp" alt="Six steps: buy cover, an order is published, Firecrawl reads it, two attestors sign the same hash, the program pays, a Hindi voice note reaches the phone" width={2400} height={637} sizes="(max-width: 1120px) 100vw, 1072px" />
         </div>
       </section>
 
@@ -86,6 +118,14 @@ export default async function Home() {
           <div className="kicker">Latest events, demo pool</div>
           <h2 style={{ margin: "10px 0 20px" }}>Confirmed by two attestors</h2>
           <Timeline events={events.slice(0, 8)} />
+        </div>
+      </section>
+
+      <section className="section">
+        <div className="wrap">
+          <div className="kicker">How it is built</div>
+          <h2 style={{ margin: "10px 0 20px" }}>One town, one job per building</h2>
+          <Image className="figure-img wide" src="/art/architecture.webp" alt="Siope's parts drawn as a town: the Solana program as the stepwell, Firecrawl, two attestors, the SFLC.in tracker, ElevenLabs, Supabase, Pollar, the Next.js app and Vercel, joined by labelled arrows" width={2400} height={1501} sizes="(max-width: 1120px) 100vw, 1072px" />
         </div>
       </section>
     </>
