@@ -1,23 +1,14 @@
 import { existsSync } from "node:fs";
 import { expect, test } from "bun:test";
-import {
-  appendTransactionMessageInstructions,
-  createTransactionMessage,
-  generateKeyPairSigner,
-  lamports,
-  pipe,
-  setTransactionMessageFeePayerSigner,
-  setTransactionMessageLifetimeUsingBlockhash,
-  signTransactionMessageWithSigners,
-  type Instruction,
-} from "@solana/kit";
+import { generateKeyPairSigner, lamports, type Instruction } from "@solana/kit";
 import { getMintDecoder, getTokenDecoder, identifyTokenInstruction, TokenInstruction, TOKEN_PROGRAM_ADDRESS } from "@solana-program/token";
-import { FailedTransactionMetadata, LiteSVM } from "litesvm";
+import { LiteSVM } from "litesvm";
 import { TUSDC } from "@siope/core/model/token";
 import { createTestMint, FAUCET_SUPPLY } from "../src/solana/admin";
 import { ata, faucetPda } from "../src/solana/addresses";
 import { metadataPda, TOKEN_METADATA_PROGRAM_ADDRESS } from "../src/solana/metadata";
 import type { Connection } from "../src/solana/rpc";
+import { svmConnection } from "./svm";
 
 const META = { name: TUSDC.name, symbol: TUSDC.symbol, uri: "https://siope.example/token/tusdc.json" };
 
@@ -58,20 +49,7 @@ test.skipIf(!existsSync(MPL_SO))("litesvm: Metaplex accepts the metadata, supply
   svm.addProgramFromFile(TOKEN_METADATA_PROGRAM_ADDRESS, MPL_SO);
   const payer = await generateKeyPairSigner();
   svm.airdrop(payer.address, lamports(10_000_000_000n));
-  const conn = {
-    rpc: { getMinimumBalanceForRentExemption: (n: bigint) => ({ send: async () => svm.minimumBalanceForRentExemption(n) }) },
-    async send(signer: typeof payer, ixs: Instruction[]) {
-      const msg = pipe(
-        createTransactionMessage({ version: 0 }),
-        (m) => setTransactionMessageFeePayerSigner(signer, m),
-        (m) => setTransactionMessageLifetimeUsingBlockhash({ blockhash: svm.latestBlockhash(), lastValidBlockHeight: 0n }, m),
-        (m) => appendTransactionMessageInstructions(ixs, m),
-      );
-      const r = svm.sendTransaction(await signTransactionMessageWithSigners(msg));
-      if (r instanceof FailedTransactionMetadata) throw new Error(r.toString());
-      return "ok";
-    },
-  } as unknown as Connection;
+  const conn = svmConnection(svm);
 
   const mint = await createTestMint(conn, payer, META);
 
