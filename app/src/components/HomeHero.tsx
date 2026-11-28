@@ -12,8 +12,10 @@ export function HomeHero() {
       <div className="scene" aria-hidden="true">
         <Arcs className="tower-arcs l" />
         <Arcs className="tower-arcs r" />
-        {/* eslint-disable-next-line @next/next/no-img-element -- 154x160 sprite, already sized webp */}
-        <img className="rider" src="/art/sprites/rider.webp" alt="" width={154} height={160} decoding="async" loading="lazy" fetchPriority="low" />
+        <div className="ride">
+          {/* eslint-disable-next-line @next/next/no-img-element -- 154x160 sprite, already sized webp */}
+          <img className="rider" src="/art/sprites/rider.webp" alt="" width={154} height={160} decoding="async" loading="lazy" fetchPriority="low" />
+        </div>
       </div>
       <div className="wrap hero-copy">
         <div className="kicker">Devnet prototype · India · Solana</div>
