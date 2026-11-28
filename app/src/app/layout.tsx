@@ -3,7 +3,6 @@ import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
 import Link from "next/link";
 import { Providers } from "@/components/Providers";
 import { SiteHeader } from "@/components/SiteHeader";
-import { THEME_SCRIPT } from "@/lib/theme";
 import { Arcs } from "@/components/Arcs";
 import "./globals.css";
 import "./chrome.css";
@@ -21,10 +20,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
-      </head>
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
       <body>
         <Providers>
           <div className="banner">

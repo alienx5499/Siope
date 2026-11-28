@@ -7,7 +7,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ConnectWallet } from "./ConnectWallet";
 import { PollarSignIn } from "./PollarSignIn";
-import { ThemeSwitch } from "./ThemeSwitch";
 
 const LINKS = [
   ["/demo", "Try the demo"],
@@ -51,7 +50,6 @@ export function SiteHeader() {
         <div className="signin">
           <PollarSignIn />
           <ConnectWallet />
-          <ThemeSwitch />
         </div>
       </div>
     </header>
