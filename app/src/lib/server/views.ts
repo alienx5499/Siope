@@ -2,7 +2,7 @@
 import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
-import type { Address } from "@solana/kit";
+import { isAddress } from "@solana/kit";
 import type { EventView, PolicyView } from "@siope/core/flows/interfaces";
 import type { CardStatus, PolicyCard } from "@siope/core/card";
 import { districtByCode } from "@siope/core/model/districts";
@@ -12,12 +12,14 @@ import { trackerForPageHash } from "./dataset";
 import { parseSnapshot } from "@siope/core/model/tracker";
 import { sha256, toHex } from "@siope/core/model/evidence";
 import { istDate } from "@siope/core/model/card/format";
+import { cardStatus, cardVersion } from "@siope/core/model/card/status";
+import { eventsAcrossPools, type InPool, type PoolName } from "@siope/core/flows/lookup";
 
 export const APP_URL = process.env.APP_URL ?? "https://siope.vercel.app";
 
 export type PoolStats = { liquidity: string; exposure: string; policies: number; demo: boolean; waitingHours: number };
 
-export async function poolStats(which: "main" | "demo"): Promise<PoolStats> {
+export async function poolStats(which: PoolName): Promise<PoolStats> {
   const p = await deps().readers[which].poolState();
   return {
     liquidity: formatTusdc(p.totalLiquidity),
@@ -28,27 +30,39 @@ export async function poolStats(which: "main" | "demo"): Promise<PoolStats> {
   };
 }
 
-export type EventRow = EventView & { district: string; state: string };
+export type EventRow = InPool<EventView> & { district: string; state: string };
 
-export async function eventRows(which: "main" | "demo"): Promise<EventRow[]> {
-  const events = await deps().readers[which].events();
+/** Events of both pools, newest first: the same query the voice assistant's district_events tool uses. */
+async function allEventRows(): Promise<EventRow[]> {
+  const events = await eventsAcrossPools(deps().readers);
   return events.map((e) => {
     const d = districtByCode(e.districtCode);
     return { ...e, district: d?.name ?? String(e.districtCode), state: d?.state ?? "" };
   });
 }
 
-/** Finds a policy in either pool: one account read, the pool comes from the account itself. */
-export async function findPolicy(address: string): Promise<{ policy: PolicyView; pool: "main" | "demo" } | null> {
-  const p = await deps().readers.demo.policy(address as Address);
-  if (!p) return null;
-  return { policy: p, pool: p.pool === deployed().pools.demo ? "demo" : "main" };
+export async function eventRows(which: PoolName): Promise<EventRow[]> {
+  return (await allEventRows()).filter((e) => e.poolName === which);
+}
+
+/** Finds a policy in either pool: one account read, the pool comes from the account itself. Other accounts and pools answer null. */
+export async function findPolicy(address: string): Promise<{ policy: PolicyView; pool: PoolName } | null> {
+  if (!isAddress(address)) return null;
+  const p = await deps().readers.demo.policy(address);
+  const { pools } = deployed();
+  const pool = p?.pool === pools.demo ? "demo" : p?.pool === pools.main ? "main" : null;
+  return p && pool ? { policy: p, pool } : null;
+}
+
+/** The card's status and the version its image URLs carry, read now (a window can end without a transaction). */
+export function cardState(p: PolicyView): { status: CardStatus; version: string } {
+  const now = Math.floor(Date.now() / 1000);
+  return { status: cardStatus(p, now), version: cardVersion(p, now) };
 }
 
 export async function cardFor(p: PolicyView, paid?: { amount: bigint; at: number }): Promise<PolicyCard> {
   const d = districtByCode(p.districtCode);
-  const now = Math.floor(Date.now() / 1000);
-  const status: CardStatus = paid ? "paid" : p.status === "expired" || now > p.endTs ? "expired" : "active";
+  const { status } = cardState(p);
   return {
     policy: p.address,
     serial: p.serial,
@@ -64,7 +78,7 @@ export async function cardFor(p: PolicyView, paid?: { amount: bigint; at: number
   };
 }
 
-export async function poolTerms(which: "main" | "demo"): Promise<import("@siope/core/model/cover").PoolTerms> {
+export async function poolTerms(which: PoolName): Promise<import("@siope/core/model/cover").PoolTerms> {
   const t = (await deps().readers[which].poolState()).terms;
   return {
     premiumBps: t.premiumBps,
@@ -92,8 +106,7 @@ export function trackerForHash(hex: string): Promise<string | undefined> {
 }
 
 export async function findEvent(address: string): Promise<EventRow | null> {
-  const [main, demo] = await Promise.all([eventRows("main"), eventRows("demo")]);
-  return [...main, ...demo].find((e) => e.address === address) ?? null;
+  return (await allEventRows()).find((e) => e.address === address) ?? null;
 }
 
 let art: Promise<string> | null = null;

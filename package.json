@@ -12,7 +12,7 @@
     "build:program": "anchor build",
     "test:program": "anchor build && cargo test -p siope",
     "client:generate": "bun run scripts/generate-client.ts",
-    "test": "bun test packages scripts",
+    "test": "bun test packages scripts app/test",
     "typecheck": "tsc -p packages/core && tsc -p packages/adapters && tsc -p worker",
     "setup:devnet": "bun run scripts/setup.ts --cluster devnet",
     "e2e:local": "bun run scripts/e2e-local.ts",

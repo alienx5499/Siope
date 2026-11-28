@@ -2,19 +2,19 @@
 import { districtByCode } from "@siope/core/model/districts";
 import { formatTusdc } from "@siope/core/model/money";
 import { istDate } from "@siope/core/model/card/format";
-import { APP_URL } from "@/lib/server/views";
-import { policyRoute } from "@/lib/server/policy-route";
+import { APP_URL, cardState } from "@/lib/server/views";
+import { cardUrl, policyRoute } from "@/lib/server/policy-route";
 import { DEP } from "@/lib/server/deps";
 import { storedSnapshot } from "@/lib/server/cards";
-import { CACHE_LIVE } from "@/lib/server/cache";
+import { CACHE_CURRENT } from "@/lib/server/cache";
 
 export const GET = policyRoute(async (found) => {
   const { address } = found;
   const p = found.policy;
   const d = districtByCode(p.districtCode);
-  const live = `${APP_URL}/api/policy/${address}/image.svg`;
-  const status = p.paidDays > 0 ? "paid" : p.status;
-  const image = (await storedSnapshot(address, status)) ?? live;
+  const { status, version } = cardState(p);
+  const live = `${APP_URL}${cardUrl(address, version)}`;
+  const image = (await storedSnapshot(address, version)) ?? live;
   return Response.json(
     {
       name: `Siope Policy No. ${String(p.serial).padStart(6, "0")}`,
@@ -29,7 +29,7 @@ export const GET = policyRoute(async (found) => {
         { trait_type: "Window", value: `${istDate(p.startTs)} to ${istDate(p.endTs)}` },
         { trait_type: "Daily cover (tUSDC)", value: formatTusdc(p.dailyCover) },
         { trait_type: "Serial", value: p.serial },
-        { trait_type: "Status", value: p.status },
+        { trait_type: "Status", value: status },
       ],
       properties: {
         files: [
@@ -40,6 +40,6 @@ export const GET = policyRoute(async (found) => {
         pool: found.pool,
       },
     },
-    { headers: { "cache-control": CACHE_LIVE } },
+    { headers: { "cache-control": CACHE_CURRENT } },
   );
 });

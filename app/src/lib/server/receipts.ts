@@ -3,10 +3,11 @@ import "server-only";
 import type { Address } from "@solana/kit";
 import { fetchAllMaybeClaimReceipt } from "@siope/client";
 import type { PolicyView } from "@siope/core/flows/interfaces";
+import type { PoolName } from "@siope/core/flows/lookup";
 import { receiptPda } from "@siope/adapters/solana/addresses";
 import { deps } from "./deps";
 
-export async function paidFor(p: PolicyView, pool: "main" | "demo"): Promise<{ amount: bigint; at: number } | undefined> {
+export async function paidFor(p: PolicyView, pool: PoolName): Promise<{ amount: bigint; at: number } | undefined> {
   if (p.paidDays === 0) return undefined;
   const { conn, readers } = deps();
   const events = await readers[pool].events();

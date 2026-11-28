@@ -3,13 +3,16 @@ import { attestRecord } from "@siope/core/flows/attest";
 import { payEvent } from "@siope/core/flows/payout";
 import { FIXTURE_SLUGS } from "@siope/adapters/tracker";
 import { deps } from "@/lib/server/deps";
-import { cardFor, findPolicy } from "@/lib/server/views";
+import { cardFor, cardState, findPolicy } from "@/lib/server/views";
 import { snapshotCard } from "@/lib/server/cards";
+import { paidFor } from "@/lib/server/receipts";
 import { archiveEvidence } from "@/lib/server/evidence";
 
-async function snapshotPaid(policy: string, amount: bigint) {
+/** Stores the paid card as the chain now has it: every receipt, so a second payout shows the total. */
+async function snapshotPaid(policy: string) {
   const found = await findPolicy(policy);
-  if (found) await snapshotCard(await cardFor(found.policy, { amount, at: Math.floor(Date.now() / 1000) }));
+  const paid = found && (await paidFor(found.policy, found.pool));
+  if (found && paid) await snapshotCard(await cardFor(found.policy, paid), cardState(found.policy).version);
 }
 
 export const maxDuration = 60;
@@ -36,7 +39,9 @@ export async function POST(req: Request) {
       { event: e.event, districtCode: e.districtCode, district: e.district, startTs: e.report.startTs, endTs: e.report.endTs },
     );
     payouts.push(...paid.map(({ voicePath: _p, voiceText: _t, ...p }) => ({ ...p, amount: p.amount.toString() })));
-    await Promise.all(paid.map(async (p) => snapshotPaid(p.policy, p.amount)));
+    // The new event and claims must be visible to the card and to the next tool read.
+    d.readers.demo.invalidate();
+    await Promise.all(paid.map((p) => snapshotPaid(p.policy)));
     // The payout is already on chain: an index write that fails is logged, not turned into a failed response.
     await Promise.all(paid.map((p) => d.records?.recordPayout({ ...p, event: e.event, replay: true }).catch((err: Error) => console.error("claim index write failed", err.message))));
   }
