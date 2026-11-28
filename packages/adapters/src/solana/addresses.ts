@@ -29,3 +29,5 @@ export async function ata(owner: Address, mint: Address, tokenProgram: Address =
   const [address] = await findAssociatedTokenPda({ owner, mint, tokenProgram });
   return address;
 }
+/** One per funding transfer of a sponsored purchase (`buy_policy_for`). */
+export const premiumPda = (reference: Uint8Array) => pda([text("premium"), reference]);

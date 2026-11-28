@@ -10,7 +10,7 @@ import {
   getSetAuthorityInstruction,
   TOKEN_PROGRAM_ADDRESS,
 } from "@solana-program/token";
-import { getInitPoolInstructionAsync, getSetDisplayInstruction, getSetDistrictRiskInstructionAsync, type PoolTermsArgs } from "@siope/client";
+import { getInitPoolInstructionAsync, getSetDisplayInstruction, getSetDistrictRiskInstructionAsync, getSetIssuerInstructionAsync, type PoolTermsArgs } from "@siope/client";
 import { ata, faucetPda, poolPda } from "./addresses";
 import { createMetadataIx, type TokenMetadata } from "./metadata";
 import type { Connection } from "./rpc";
@@ -74,4 +74,11 @@ export async function setDistrictRisks(conn: Connection, authority: KeyPairSigne
     sigs.push(await conn.send(authority, ixs));
   }
   return sigs;
+}
+
+/** Names the issuer on one pool and opens its escrow token account, the address workers pay premiums to. */
+export async function setIssuer(conn: Connection, authority: KeyPairSigner, pool: Address, mint: Address, issuer: Address) {
+  const set = await getSetIssuerInstructionAsync({ authority, pool, issuer });
+  const escrow = await getCreateAssociatedTokenIdempotentInstructionAsync({ payer: authority, owner: issuer, mint });
+  return conn.send(authority, [set, escrow]);
 }

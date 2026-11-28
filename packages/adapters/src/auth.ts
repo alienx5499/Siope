@@ -5,8 +5,9 @@ import { createClient } from "@supabase/supabase-js";
 import { getAddressEncoder, type Address } from "@solana/kit";
 import { parseSiws, siwsAcceptable } from "@siope/core/model/siws";
 
-/** `sb` is the Supabase access token when sign-in went through Supabase (row level security reads use it). */
-export type Session = { wallet: string; expires: number; sb?: string };
+/** `sb` is the Supabase access token when sign-in went through Supabase (row level security reads use it).
+ * `pollar` is the Pollar user id when the wallet is a Pollar-managed wallet (it cannot sign program calls). */
+export type Session = { wallet: string; expires: number; sb?: string; pollar?: string };
 
 export interface AuthPort {
   verify(message: string, signature: Uint8Array, expect: { domain: string; nonce: string }): Promise<Session>;
