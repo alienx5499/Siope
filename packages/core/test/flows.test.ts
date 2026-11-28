@@ -35,6 +35,17 @@ describe("attest", () => {
     expect(attests[0][1].endTs - attests[0][1].startTs).toBe(46 * 3600);
   });
 
+  test("archives the exact snapshot under its hash before any attestor signs", async () => {
+    const { writer, attests } = fakeWriter();
+    const kept: { sha256: string; text: string; signedBefore: number }[] = [];
+    const archive = async (d: { sha256: string; text: string }) => void kept.push({ ...d, signedBefore: attests.length });
+    await attestRecord({ tracker, writer, log, archive }, { trackerId: "1509", replay: true, now: 0 });
+    expect(kept).toHaveLength(1);
+    expect(kept[0].text).toBe(snapshot);
+    expect(kept[0].signedBefore).toBe(0);
+    expect(Buffer.from(attests[0][1].evidenceHash).toString("hex")).toBe(kept[0].sha256);
+  });
+
   test("replay shifts the window to now and flags it", async () => {
     const { writer, attests } = fakeWriter();
     await attestRecord({ tracker, writer, log }, { trackerId: "1509", replay: true, now: 5_000_000_000 });
