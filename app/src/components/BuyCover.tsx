@@ -1,0 +1,84 @@
+"use client";
+// Buy cover by district. The program mints a soulbound policy NFT to the buyer in the same transaction.
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import type { Address } from "@solana/kit";
+import { buyIx, newNonce } from "@siope/adapters/solana/actions";
+import { quote, type PoolTerms } from "@siope/core/model/cover";
+import { DISTRICTS } from "@siope/core/model/districts";
+import { districtTerms } from "@siope/core/model/risk";
+import { formatTusdc, toMicro } from "@siope/core/model/money";
+import { istDate } from "@siope/core/model/card/format";
+import { sendWithWallet } from "@/lib/client/tx";
+import { useSigner } from "@/lib/client/wallet";
+import { TxStatus } from "./TxStatus";
+import { useTx } from "./useTx";
+
+/** `risk`: shutdown-days per year by LGD district; it prices each district. */
+type Props = { pool: string; mint: string; terms: PoolTerms; risk: Readonly<Record<number, number>>; defaultDistrict?: number };
+
+export function BuyCover({ pool, mint, terms: poolTerms, risk, defaultDistrict = 208 }: Props) {
+  const signer = useSigner();
+  const { state, run } = useTx();
+  const [district, setDistrict] = useState(defaultDistrict);
+  const [days, setDays] = useState(7);
+  const [daily, setDaily] = useState(500);
+  const [policy, setPolicy] = useState<string | null>(null);
+  const d = DISTRICTS.find((x) => x.lgd === district)!;
+  const terms = useMemo(() => districtTerms(poolTerms, risk, district), [poolTerms, risk, district]);
+  const [now] = useState(() => Math.floor(Date.now() / 1000));
+  const q = useMemo(() => quote(terms, toMicro(daily), days, now), [terms, daily, days, now]);
+
+  async function buy() {
+    const ref = { pool: pool as Address, mint: mint as Address };
+    const { instruction, policy } = await buyIx(signer!, ref, { districtCode: d.lgd, stateCode: d.stateLgd, days, dailyCover: toMicro(daily) }, newNonce());
+    const sig = await sendWithWallet(signer!, [instruction]);
+    setPolicy(policy);
+    return sig;
+  }
+
+  return (
+    <div className="panel">
+      <h3>Cover for your district</h3>
+      <label htmlFor="district">District (LGD code)</label>
+      <select id="district" value={district} onChange={(e) => setDistrict(Number(e.target.value))}>
+        {DISTRICTS.map((x) => (
+          <option key={x.lgd} value={x.lgd}>
+            {x.name}, {x.state} ({x.lgd})
+          </option>
+        ))}
+      </select>
+      <div className="row">
+        <div>
+          <label htmlFor="days">Days of cover</label>
+          <input id="days" type="number" min={1} max={365} value={days} onChange={(e) => setDays(Math.max(1, Math.min(365, Number(e.target.value))))} />
+        </div>
+        <div>
+          <label htmlFor="daily">Day rate (tUSDC)</label>
+          <input id="daily" type="number" min={1} value={daily} onChange={(e) => setDaily(Math.max(1, Number(e.target.value)))} />
+        </div>
+      </div>
+      <dl>
+        <div className="stat"><dt>Premium ({terms.premiumBps / 100}% of cover)</dt><dd>{formatTusdc(q.premium)} tUSDC</dd></div>
+        <div className="stat"><dt>Most it can pay</dt><dd>{formatTusdc(q.maxPayout)} tUSDC</dd></div>
+        <div className="stat"><dt>Cover window</dt><dd>{istDate(q.startsAt)} to {istDate(q.endsAt)}</dd></div>
+      </dl>
+      <p className="note">
+        {terms.waitingSecs > 0
+          ? `Cover starts ${terms.waitingSecs / 3600} hours after you buy, so nobody can buy after a shutdown begins.`
+          : "Demo pool: no waiting period, so a replayed event can pay right away."}{" "}
+        Up to {terms.maxDaysPerEvent} paid days per shutdown. The rate comes from this district&rsquo;s shutdown days over the last five years ({(risk[district] ?? 0).toFixed(1)} a
+        year; data: SFLC.in, CC BY-NC-SA 4.0).
+      </p>
+      <button className="btn" disabled={!signer || state.busy} onClick={() => run("Buying cover", buy)}>
+        {signer ? "Buy cover" : "Connect a wallet first"}
+      </button>
+      <TxStatus state={state} />
+      {policy && (
+        <p className="status">
+          Your policy NFT is in your wallet. <Link href={`/policy/${policy}`}>See the policy card</Link>
+        </p>
+      )}
+    </div>
+  );
+}
