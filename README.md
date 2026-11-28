@@ -19,12 +19,13 @@ Built for the Dev3pack Global Hackathon 2026 (Solana). Payouts are in a devnet t
 | Policy | A soulbound Token-2022 NFT (NonTransferable) with its terms in on-chain metadata |
 | Districts | All 790 LGD districts (Local Government Directory); each priced from its own shutdown history |
 | Data | All 935 SFLC.in tracker records, scraped once with Firecrawl, 99% of district names matched to LGD codes |
-| Tests | 48 program tests (LiteSVM) and 66 TypeScript tests, all passing |
+| Sign-in | Google or email through Pollar (a Pollar-managed Solana wallet), or Phantom, Solflare and Backpack |
+| Tests | 57 program tests (LiteSVM) and 87 TypeScript tests, all passing |
 | Devnet run | Faucet, buy, REPLAY of a real Kapurthala shutdown, two attests, payout of 1,500 tUSDC: [payout tx](https://explorer.solana.com/tx/5WWcBKNNdaXGKvBzBrkMoCmdcjsvbfTZmmRFMYhdRe9GHf3iECnKLQKfv3ntZ7ZaWVbDZLzGUrajCCwbWAAEPVVe?cluster=devnet) |
 
 ## For judges: the 3-minute path
 
-1. Open the live demo, connect Phantom, Solflare or Backpack set to devnet. Get devnet SOL for fees from the [Solana faucet](https://faucet.solana.com/) if you need it.
+1. Open the live demo and press **Sign in with Google (Pollar)**, or connect Phantom, Solflare or Backpack set to devnet (get devnet SOL for fees from the [Solana faucet](https://faucet.solana.com/) if you need it). With Pollar you need no wallet app and no SOL: see [Pollar wallets](#sign-in-with-google-pollar-wallets).
 2. On **Try the demo**, press **Get 10,000 tUSDC**. The program limits this to once per wallet every 24 hours.
 3. Buy cover for **Kapurthala, Punjab**: 7 days at 500 tUSDC a day costs 70 tUSDC. Your wallet now holds a policy NFT you cannot transfer.
 4. Under **Simulate a shutdown**, keep the Punjab record and press **Replay this shutdown**. This is SFLC.in record 1511, a real 52-hour shutdown around Phagwara that started on 28 Sep 2026, run again from now. Both attestors sign, and the crank pays you 1,500 tUSDC (3 lost days, the per-shutdown cap). The links go to each transaction on Solana Explorer.
@@ -39,6 +40,7 @@ The main pool works the same way but has a 3-day waiting period, so nobody can b
 - **Dev3pack India Local Track:** Indian districts by their official LGD codes, Indian public data (SFLC.in), and a problem Indian gig workers report.
 - **Firecrawl:** Firecrawl is the data layer. `map` listed all 935 tracker records, one `batchScrape` pulled every page as markdown, `parse` read the government order PDFs, and the attestor's `scrape` with a JSON schema reads a page live. The markdown is the evidence hashed on chain, and the same pages price every district and draw the heatmap. Usage and credits are in [Firecrawl usage](#firecrawl-usage).
 - **Best Solana app built with ElevenLabs:** Siope Sahayak, a Hindi and English voice helper built on ElevenLabs Agents, with server tools that read your policies and prepare an unsigned transaction it reads back before your wallet asks you to sign. A payout voice note in Hindi is made with ElevenLabs text to speech.
+- **Pollar:** sign in with Google or email, get a Pollar-managed Solana wallet, pay the premium in a tUSDC transfer whose fee Pollar covers, and receive the soulbound policy NFT and payouts in that wallet. A new program instruction lets Siope's issuer buy cover for a wallet that cannot sign program calls; details in [Pollar wallets](#sign-in-with-google-pollar-wallets).
 - **Best DeFi App:** a risk pool with LP shares, premiums that raise the share value, an exposure cap, and withdrawals that stop at the liquidity backing open cover.
 
 ## Sponsor tools and where they are used
@@ -52,6 +54,7 @@ The main pool works the same way but has a 3-day waiting period, so nobody can b
 | Firecrawl | Site map, batch scrape of every tracker record, order PDF parsing, live attestor reads, the watcher | [`firecrawl.ts`](packages/adapters/src/firecrawl.ts), [`tracker.ts`](packages/adapters/src/tracker.ts) |
 | ElevenLabs | Agents (Siope Sahayak: Hindi voice, four server tools and one client tool), text to speech for the payout voice note | [`elevenlabs/agent.ts`](elevenlabs/agent.ts), [`packages/adapters/src/voice.ts`](packages/adapters/src/voice.ts) |
 | Supabase | Sign in with Solana (Web3 auth), Postgres with row level security on every table, Storage buckets for card snapshots, evidence and private voice notes, and the master artwork | [`supabase/migrations`](supabase/migrations), [`records.ts`](packages/adapters/src/records.ts), [`store.ts`](packages/adapters/src/store.ts), [`auth.ts`](packages/adapters/src/auth.ts) |
+| Pollar (`@pollar/react` 0.12, Server API) | Google and email sign-in with a Pollar-managed Solana wallet, server-side token check, tUSDC premium transfer with Pollar-covered fees, token registration, a webhook endpoint | [`pollar.ts`](packages/adapters/src/pollar.ts), [`lib/client/pollar.tsx`](app/src/lib/client/pollar.tsx), [`issuer.rs`](programs/siope/src/instructions/issuer.rs), [`sponsored.ts`](packages/core/src/flows/sponsored.ts) |
 | Irys (devnet) | A second, permanent home for the master card artwork; the same SHA-256 is stored on chain | [`packages/adapters/src/art.ts`](packages/adapters/src/art.ts) |
 
 ## The problem
@@ -104,6 +107,31 @@ The off-chain rows live in Supabase Postgres ([migration](supabase/migrations)),
 | The server | Everything | Everything |
 
 Storage buckets: `policy-cards` (public: card snapshots and the master art), `evidence` (public) and `voice-notes` (private, signed links). The chain stays the source of truth; these tables are an index and an archive. If an index write fails after a payout, the app logs it and still returns the payout, because the money has already moved on chain.
+
+### Sign in with Google: Pollar wallets
+
+Most gig workers I have in mind have a phone and a Google account, not a Solana wallet app. With [Pollar](https://pollar.xyz) a worker signs in with Google or an email code and gets a Pollar-managed Solana wallet. From there they can buy cover, hold the soulbound policy NFT and get paid, without installing a wallet or buying SOL.
+
+What the worker does:
+
+1. Press **Sign in with Google (Pollar)** (an email code works too). Pollar creates the Solana wallet at sign-in.
+2. On **Faucet**, press **Get 10,000 tUSDC**. My server sends it, once per Pollar account and wallet every 24 hours.
+3. Pick a district and press **Pay the premium with Pollar**. The server quotes the premium from the chain, and Pollar shows the tUSDC payment to Siope and waits for a yes before it signs.
+4. The server checks that payment on chain, and the issuer key calls `buy_policy_for`. The policy and its soulbound NFT land in the worker's Pollar wallet, and claims pay that wallet like any other.
+
+How it is built:
+
+- **Sign-in.** `@pollar/react` 0.12 gives the login modal and the payment confirmation. The browser forwards its Pollar access token to `/api/auth/pollar`. The server confirms it with Pollar's `POST /v3/tokens/verify` and the app's secret key, finds the user's Solana wallet, and issues the same session cookie a wallet sign-in gets, so the voice helper and the Supabase rows see the same wallet.
+- **Why an issuer.** On Solana a Pollar-managed wallet signs only Pollar's own transaction shapes (SOL and SPL transfers through `sendPayment`), not calls to my program. So the worker makes a plain tUSDC transfer, and the program has a second way to buy: `buy_policy_for`, signed by an issuer key the pool authority names with `set_issuer`. It runs the same checks as `buy_policy` (district rate, exposure cap, waiting period), takes the premium from the issuer's escrow account and mints the NFT to the worker's wallet. A `PremiumReceipt` account keyed by the SHA-256 of the payment's transaction signature means one payment buys one policy, and the program refuses a paid amount that is not the premium. Claims already paid whoever holds the NFT, so payouts did not change. The Phantom and Solflare path is untouched.
+- **Fees.** Pollar covers the network fees for Pollar wallets (charged to the app's Pollar credits), including the premium transfer once tUSDC is listed under Tokens with sponsored transfers on (`bun run pollar:token`). The program call and the faucet send are paid by Siope's own issuer and faucet keys.
+- **Retries.** Each purchase is an order with the premium fixed before the worker pays. Settling it again returns the same policy; the on-chain receipt decides.
+- **Webhooks.** `/api/pollar/webhook` checks `X-Pollar-Signature` (HMAC-SHA256 of the raw body), drops repeated deliveries and settles the payer's open order through the same path. Pollar lists webhooks as upcoming, so the endpoint stays off until a webhook secret is set, and nothing depends on it.
+
+Pollar limits:
+
+- Pollar's local cash-out rails today cover Bolivia, Brazil and Argentina. Siope does not offer cash-out to rupees, and tUSDC is a devnet test token with no value.
+- The issuer is a trusted key: a worker pays first and the issuer then buys the policy. If the program refuses an order after payment (say the pool hit its exposure cap in between), the premium stays in the issuer's escrow and has to be returned by hand.
+- The voice helper's buy tool builds a transaction for a wallet that signs it. For a Pollar wallet it can quote and read policies, but buying goes through the cover page.
 
 ### Where the artwork lives
 
@@ -187,7 +215,7 @@ Each line is a test in [`programs/siope/tests/attacks.rs`](programs/siope/tests/
 | --- | --- |
 | `programs/siope` | Anchor program. `rules.rs` holds the pure cover arithmetic; `instructions/` handle accounts and transfers |
 | `packages/core` | Cover math, tracker parsing, voice and transaction text, the card renderer, and the flows (attest, pay, assistant tools) written against interfaces |
-| `packages/adapters` | Solana RPC reader and writer, Firecrawl and saved-page trackers, ElevenLabs, Supabase and local storage, Irys, sign-in |
+| `packages/adapters` | Solana RPC reader and writer, the issuer, Firecrawl and saved-page trackers, ElevenLabs, Supabase and local storage, Irys, sign-in (wallet and Pollar) |
 | `packages/client` | Codama client generated from the IDL |
 | `worker` | Attestor worker: one key per process, one process per host |
 | `app` | Next.js 16 app and the API routes the voice agent calls |
@@ -212,20 +240,21 @@ bun run dev                       # app on http://localhost:3000
 bun run sflc unpack               # restore the raw tracker pages (no credits)
 bun run sflc build                # rebuild shutdowns.json and risk.json from them
 bun run risk:push --dry           # print each district's premium_bps (drop --dry to write them on chain)
-bun run program:upgrade --dry-run # upgrade the program in place, then write district rates (drop --dry-run to send)
+bun run program:upgrade --dry-run # upgrade the program in place, write district rates, name the issuer (drop --dry-run to send)
+bun run pollar:token --dry-run    # list tUSDC in the Pollar app with sponsored transfers (--disable undoes it)
 SUPABASE_ACCESS_TOKEN=... bun run db setup   # apply the migration, keep Solana sign-in on, add redirect URLs
 bun run db load                   # SFLC rows, evidence archive, policy index from both pools
 bun run live:check voice          # voice note: synthesise, store privately, read back by signed link
 bun run live:check auth           # sign in with Solana, own rows readable, other wallet denied
 ```
 
-Keys live in the gitignored `.keys/` folder. Optional environment: `FIRECRAWL_API_KEY`, `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `NEXT_PUBLIC_ELEVENLABS_AGENT_ID`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET`, `APP_URL`, `ART_STORE` (`irys` or `supabase`). Each feature shows a clear "add the key" state when its key is missing. Run attestors on separate hosts with `bun run worker/src/main.ts --attestor 1` and `--attestor 2`.
+Keys live in the gitignored `.keys/` folder. Optional environment: `FIRECRAWL_API_KEY`, `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `NEXT_PUBLIC_ELEVENLABS_AGENT_ID`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SESSION_SECRET`, `APP_URL`, `ART_STORE` (`irys` or `supabase`), `NEXT_PUBLIC_POLLAR_KEY` (inlined at build) and `POLLAR_SECRET_KEY` for Pollar sign-in, `POLLAR_WEBHOOK_SECRET`, `ISSUER_KEYPAIR` (locally `.keys/issuer.json`). Pollar only answers origins listed in its dashboard, so run the app on http://localhost:3000 for Pollar sign-in. Each feature shows a clear "add the key" state when its key is missing. Run attestors on separate hosts with `bun run worker/src/main.ts --attestor 1` and `--attestor 2`.
 
 ## Tests
 
 ```sh
-cargo test -p siope     # 48 tests: pure rules plus every instruction and attack in LiteSVM
-bun run test            # 66 tests: core, adapters (HTTP mocked), agent push
+cargo test -p siope     # 57 tests: pure rules plus every instruction and attack in LiteSVM
+bun run test            # 87 tests: core, adapters (HTTP mocked), agent push
 bun run typecheck
 bun run --cwd app lint
 ```
@@ -237,7 +266,8 @@ bun run --cwd app lint
 - Events settle on the window the order states. An ongoing shutdown with no end date is not handled.
 - District risk undercounts long shutdowns the tracker lists without an end (Manipur in 2023 is the big one), so the worst districts are priced low rather than high.
 - The demo pool has no waiting period and accepts REPLAY events, which reuse a real record's duration and evidence with the window moved to now. The main pool accepts neither.
-- Workers may not have wallets. An embedded wallet with phone-number login is the path; it is not built.
+- Workers without a wallet app sign in with Google or email through Pollar. Phone-number login is not offered by Pollar today.
+- Pollar's local cash-out rails today cover Bolivia, Brazil and Argentina. Siope does not offer cash-out to rupees.
 - Each policy costs about 0.0077 devnet SOL of rent (NFT mint 0.0047, NFT account 0.0015, policy account 0.0014), returned when the holder closes it. A real launch would use compressed NFTs (Metaplex Bubblegum) at a fraction of a cent each.
 - `bun run e2e:local` on Surfpool 1.0.1 cannot execute this program (its loader rejects the build that devnet runs), so the local run stops at program load; time travel is tested in LiteSVM.
 
