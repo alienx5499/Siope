@@ -9,6 +9,7 @@ import { DATASET_SIZE, HEAT_ROWS } from "@/lib/server/dataset";
 import { pct } from "@/lib/server/heatmap";
 import { HomeHero } from "@/components/HomeHero";
 import { HowItWorks } from "@/components/HowItWorks";
+import { Notice } from "@/components/Notice";
 
 export const revalidate = 15;
 
@@ -28,7 +29,10 @@ export default async function Home() {
       <section className="section">
         <div className="wrap split">
           <figure className="plate">
-            <Image src="/art/problem.webp" alt="An empty market lane at dusk: dark shopfronts, a blank notice pinned to a board, the signal tower far away" width={2400} height={1351} sizes="(max-width: 860px) 100vw, 560px" />
+            <div className="notice-host">
+              <Image src="/art/problem.webp" alt="An empty market lane at dusk: dark shopfronts, a shutdown order pinned to a board, the signal tower far away" width={2400} height={1351} sizes="(max-width: 860px) 100vw, 560px" />
+              <Notice box={{ left: 10, top: 46.3, width: 9.4, height: 23.7, rotate: 0.4 }} />
+            </div>
             <figcaption>Voice calls still work. Mobile data does not.</figcaption>
           </figure>
           <div>

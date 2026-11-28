@@ -191,3 +191,23 @@
 
 /* Below-the-fold sections skip layout, paint and image loads until they come near the screen. */
 .section + .section > .wrap { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+/* Type on a blank paper notice inside an illustration. The paper is light in both themes, so the ink and
+   seal are fixed colours, printed with multiply. Sizes are in the paper's own width (cqw). */
+.notice-host { position: relative; }
+.notice-type { position: absolute; container-type: inline-size; overflow: hidden; pointer-events: none; color: #1d1b18; mix-blend-mode: multiply; }
+.nt { position: relative; height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 6cqw; }
+.notice-type .nt p { margin: 0; color: inherit; line-height: 1.15; }
+.nt .nt-title { font-family: var(--serif); font-weight: 600; font-size: 30cqw; line-height: 1.1; }
+.nt .nt-en { font-family: var(--mono); font-size: 12cqw; letter-spacing: 0.18em; padding-bottom: 3cqw; margin-bottom: 7cqw; border-bottom: max(1px, 1.2cqw) solid currentColor; }
+.nt .nt-body { font-family: var(--sans); font-size: 9cqw; margin-top: 2cqw; max-width: 92%; }
+.nt .nt-time { font-family: var(--serif); font-weight: 600; font-size: 14cqw; white-space: nowrap; margin-top: 6cqw; }
+.nt .nt-hours { border-bottom: 0; padding: 0; margin: 0; }
+.nt-stamp { position: absolute; right: 2cqw; bottom: 2cqw; width: 34cqw; aspect-ratio: 1; border-radius: 50%; border: max(1px, 3cqw) double #a8322a; opacity: 0.85; rotate: -14deg; }
+.nt-stamp::after { content: ""; position: absolute; inset: 28%; border-radius: 50%; background: #a8322a; opacity: 0.7; }
+.full .nt .nt-title { font-size: 24cqw; }
+.full .nt .nt-en, .full .nt .nt-time { font-size: 9cqw; }
+.full .nt-stamp { width: 26cqw; }
+/* Too small to read: the body goes first, then all of it. */
+@container (max-width: 72px) { .nt .nt-body { display: none; } .full .nt .nt-title { font-size: 30cqw; } .full .nt .nt-en, .full .nt .nt-time { font-size: 12cqw; } }
+@container (max-width: 36px) { .nt { display: none; } }

@@ -52,7 +52,7 @@
 .how p { margin: 0 6px; font-size: 0.95rem; color: var(--ink-2); }
 .how .n { flex: none; display: inline-grid; place-items: center; width: 30px; height: 30px; font-family: var(--mono); font-size: 0.8rem; color: var(--seal); border: 1.5px solid currentColor; border-radius: 52% 48% 55% 45% / 47% 56% 44% 53%; transform: translateY(-2px); }
 @media (max-width: 900px) { .how { grid-template-columns: repeat(2, 1fr); gap: 28px 20px; } }
-@media (max-width: 520px) { .how { grid-template-columns: 1fr; } .how li { flex-direction: row; gap: 12px; align-items: flex-start; } .how img { width: 112px; flex: none; } .how h3 { margin-top: 4px; font-size: 1.1rem; } .how p { font-size: 0.9rem; } }
+@media (max-width: 520px) { .how { grid-template-columns: 1fr; } .how li { flex-direction: row; gap: 12px; align-items: flex-start; } .how .notice-host { width: 112px; flex: none; } .how h3 { margin-top: 4px; font-size: 1.1rem; } .how p { font-size: 0.9rem; } }
 
 /* Demo: the three steps go down like a stepwell. */
 .steps-down > * { position: relative; }
