@@ -135,3 +135,22 @@ describe("mapLimit", () => {
     expect(await mapLimit([], 3, async (x) => x)).toEqual([]);
   });
 });
+
+import { pollUntil } from "../src/flows/concurrency";
+
+describe("pollUntil", () => {
+  const plan = { firstMs: 250, maxMs: 1_000, timeoutMs: 60_000 };
+
+  test("answers on the first hit, waiting 250 ms, then 1.5x longer up to 1 s", async () => {
+    const waits: number[] = [];
+    let calls = 0;
+    const out = await pollUntil(async () => (++calls === 6 ? "ok" : undefined), plan, async (ms) => void waits.push(ms));
+    expect(out).toBe("ok");
+    expect(waits).toEqual([250, 375, 563, 845, 1000]);
+  });
+
+  test("gives up after the timeout and passes errors through", async () => {
+    expect(await pollUntil(async () => undefined, { firstMs: 1, maxMs: 1, timeoutMs: 5 })).toBeUndefined();
+    await expect(pollUntil(async () => Promise.reject(new Error("refused")), plan)).rejects.toThrow("refused");
+  });
+});

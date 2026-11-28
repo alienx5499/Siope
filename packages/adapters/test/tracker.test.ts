@@ -42,3 +42,13 @@ test("ttl cache stays bounded when many wallets are looked up", async () => {
   await c.get("w5", async () => ++reloaded);
   expect(reloaded).toBe(1); // a recent key is still served from the cache
 });
+
+import { confirmedStatus } from "../src/solana/confirm";
+
+test("a signature counts as confirmed at confirmed or finalized, and a failed one throws", () => {
+  expect(confirmedStatus("s", null)).toBeUndefined();
+  expect(confirmedStatus("s", { err: null, confirmationStatus: "processed" })).toBeUndefined();
+  expect(confirmedStatus("s", { err: null, confirmationStatus: "confirmed" })).toBe(true);
+  expect(confirmedStatus("s", { err: null, confirmationStatus: "finalized" })).toBe(true);
+  expect(() => confirmedStatus("s", { err: { InstructionError: [1, { Custom: 6000n }] } })).toThrow('transaction s failed: {"InstructionError":[1,{"Custom":"6000"}]}');
+});

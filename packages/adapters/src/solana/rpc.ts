@@ -17,6 +17,8 @@ import {
 } from "@solana/kit";
 import { getSetComputeUnitLimitInstruction } from "@solana-program/compute-budget";
 import { readFile } from "node:fs/promises";
+import { pollUntil } from "@siope/core/flows/concurrency";
+import { CONFIRM_POLL, confirmedStatus } from "./confirm";
 
 /** buy_policy writes the policy NFT's metadata field by field (about 210k CU). */
 export const CU_LIMIT = 400_000;
@@ -57,16 +59,13 @@ function retryingTransport(url: string) {
 export function connect(cluster: Cluster) {
   const rpc = createSolanaRpcFromTransport(retryingTransport(cluster.rpc));
 
-  // Confirms by polling signature status: public devnet websockets drop often under load.
+  // Confirms by polling signature status at "confirmed": public devnet websockets drop often under load.
   async function confirm(signature: string): Promise<void> {
-    for (let i = 0; i < 60; i++) {
+    const ok = await pollUntil(async () => {
       const { value } = await rpc.getSignatureStatuses([signature as never]).send();
-      const st = value[0];
-      if (st?.err) throw new Error(`transaction ${signature} failed: ${JSON.stringify(st.err, (_k, v) => (typeof v === "bigint" ? v.toString() : v))}`);
-      if (st?.confirmationStatus === "confirmed" || st?.confirmationStatus === "finalized") return;
-      await new Promise((r) => setTimeout(r, 1000));
-    }
-    throw new Error(`transaction ${signature} not confirmed after 60 s`);
+      return confirmedStatus(signature, value[0]);
+    }, CONFIRM_POLL);
+    if (!ok) throw new Error(`transaction ${signature} not confirmed after 60 s`);
   }
 
   async function send(payer: TransactionSigner, instructions: Instruction[]): Promise<string> {
