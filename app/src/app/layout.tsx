@@ -1,11 +1,14 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
-import Image from "next/image";
 import Link from "next/link";
 import { Providers } from "@/components/Providers";
-import { ConnectWallet } from "@/components/ConnectWallet";
-import { PollarSignIn } from "@/components/PollarSignIn";
+import { SiteHeader } from "@/components/SiteHeader";
+import { THEME_SCRIPT } from "@/lib/theme";
+import { Arcs } from "@/components/Arcs";
 import "./globals.css";
+import "./chrome.css";
+import "./pieces.css";
+import "./home.css";
 
 const serif = Newsreader({ subsets: ["latin"], variable: "--font-serif", display: "swap" });
 const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-sans", display: "swap" });
@@ -18,39 +21,35 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`}>
+    <html lang="en" className={`${serif.variable} ${sans.variable} ${mono.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body>
         <Providers>
           <div className="banner">
-            <div className="wrap">Devnet prototype. Payouts are test USDC (tUSDC) with no value. Replays of past shutdowns are labelled REPLAY.</div>
-          </div>
-          <header className="masthead">
-            <div className="wrap">
-              <Link href="/" className="wordmark">
-                <Image className="mark light" src="/logo-light.png" alt="" width={30} height={30} priority />
-                <Image className="mark dark" src="/logo-dark.png" alt="" width={30} height={30} priority />
-                Siope
-              </Link>
-              <nav className="nav" aria-label="Main">
-                <Link href="/demo">Try the demo</Link>
-                <Link href="/cover">Buy cover</Link>
-                <Link href="/events">Events</Link>
-                <Link href="/pool">Pool</Link>
-                <Link href="/faucet">Faucet</Link>
-              </nav>
-              <div className="signin">
-                <PollarSignIn />
-                <ConnectWallet />
-              </div>
+            <div className="inner">
+              <Arcs off />
+              <span>Devnet prototype. Payouts are test USDC (tUSDC) with no value. Replays of past shutdowns are labelled REPLAY.</span>
             </div>
-          </header>
+          </div>
+          <SiteHeader />
           <main>{children}</main>
           <footer className="footer">
             <div className="wrap">
-              <span>
-                Data: <a href="https://internetshutdowns.in/">SFLC.in Internet Shutdowns Tracker</a>, CC BY-NC-SA 4.0. Non-commercial prototype.
-              </span>
-              <span>Solana devnet · program Ge8KHe…L5eYh · MIT</span>
+              <div>
+                <p>
+                  Data: <a href="https://internetshutdowns.in/">SFLC.in Internet Shutdowns Tracker</a>, CC BY-NC-SA 4.0. Non-commercial prototype.
+                </p>
+                <p>Solana devnet · program Ge8KHe…L5eYh · MIT</p>
+              </div>
+              <nav aria-label="Footer">
+                <Link className="pen-link" href="/">Home</Link>
+                <Link className="pen-link" href="/demo">Try the demo</Link>
+                <Link className="pen-link" href="/events">Events</Link>
+                <Link className="pen-link" href="/pool">Pool</Link>
+                <Link className="pen-link" href="/faucet">Faucet</Link>
+              </nav>
             </div>
           </footer>
         </Providers>
