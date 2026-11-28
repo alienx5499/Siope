@@ -73,6 +73,15 @@ export class SupabaseRecords {
     );
   }
 
+  /** The archived snapshot whose SHA-256 is `hex` (the first one stored), or null. */
+  async evidenceByHash(hex: string): Promise<{ trackerId: string; objectPath: string } | null> {
+    const rows = await must<{ tracker_id: string; object_path: string }[]>(
+      this.db.from("evidence").select("tracker_id,object_path").eq("sha256", hex).order("created_at").limit(1),
+      "read evidence",
+    );
+    return rows[0] ? { trackerId: rows[0].tracker_id, objectPath: rows[0].object_path } : null;
+  }
+
   /** Server-side owner filter, for sessions that did not come from Supabase sign-in (the wallet is already verified). */
   voiceNotesOf(wallet: string): Promise<VoiceNoteRow[]> {
     return must<VoiceNoteRow[]>(this.db.from("voice_notes").select("policy,path,text,created_at").eq("holder", wallet).order("created_at", { ascending: false }), "read voice_notes");
