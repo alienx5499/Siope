@@ -19,8 +19,7 @@ export default function NotFound() {
         </div>
       </div>
       <div className="lost-scene" aria-hidden="true">
-        <Image className="plate-img" src="/art/problem.webp" alt="" width={2400} height={1351} sizes="100vw" />
-        <span className="rider" />
+        <Image className="plate-img" src="/art/not-found.webp" alt="" width={2700} height={900} sizes="100vw" />
       </div>
     </section>
   );

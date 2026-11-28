@@ -14,9 +14,15 @@ const serif = Newsreader({ subsets: ["latin"], variable: "--font-serif", display
 const sans = IBM_Plex_Sans({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-sans", display: "swap" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400"], variable: "--font-mono", display: "swap" });
 
+const description = "Devnet prototype of a mutual cover pool that pays a gig worker's day rate when a published order shuts down mobile internet in their district.";
+const card = { url: "/og.jpg", width: 1200, height: 630, alt: "Siope: cover for a day's pay when mobile internet is shut down." };
+
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.APP_URL ?? "https://siope.vercel.app"),
   title: "Siope",
-  description: "Devnet prototype of a mutual cover pool that pays a gig worker's day rate when a published order shuts down mobile internet in their district.",
+  description,
+  openGraph: { type: "website", siteName: "Siope", title: "Siope", description, images: [card] },
+  twitter: { card: "summary_large_image", title: "Siope", description, images: [card] },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

@@ -172,12 +172,12 @@
 @keyframes lm-dots { 0%, 64% { opacity: 0; } 70%, 93% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes lm-ring { 0%, 70% { opacity: 0; stroke-dashoffset: 1; } 70.5% { opacity: 1; stroke-dashoffset: 1; } 88%, 93% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }
 
-/* 404: the problem plate under the text, with the rider waiting at its edge. */
+/* 404: its own street scene under the text. On light paper its sky is the page, so the sides and foot fade out;
+   on dark paper it sits as a ruled band. */
 .lost { padding: clamp(40px, 8vh, 96px) 0 0; }
-.lost-scene { position: relative; margin-top: 32px; }
-.lost-scene .plate-img { display: block; width: 100%; height: auto; border-block: 1.5px solid var(--ink); }
-/* a CSS background, so React does not preload it on every page with the not-found boundary */
-.lost-scene .rider { position: absolute; left: 62%; bottom: 7%; width: 3.6%; aspect-ratio: 142 / 360; background: url("/art/sprites/rider-waiting.webp") center / contain no-repeat; }
+.lost-scene { margin-top: 32px; }
+.lost-scene .plate-img { display: block; width: 100%; height: auto; mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, #000 88%, transparent); mask-composite: intersect; }
+@media (prefers-color-scheme: dark) { .lost-scene .plate-img { mask-image: none; border-block: 1.5px solid var(--ink); } }
 .lost .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 @media (prefers-reduced-motion: reduce) {
