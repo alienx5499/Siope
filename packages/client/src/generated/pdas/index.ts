@@ -11,5 +11,6 @@ export * from './districtRisk';
 export * from './faucet';
 export * from './policy';
 export * from './policyMint';
+export * from './poolIssuer';
 export * from './position';
 export * from './receipt';

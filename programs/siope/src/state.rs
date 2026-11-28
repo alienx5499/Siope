@@ -11,6 +11,8 @@ pub const FAUCET_SEED: &[u8] = b"faucet";
 pub const FAUCET_CLAIM_SEED: &[u8] = b"faucet_claim";
 pub const POLICY_MINT_SEED: &[u8] = b"policy_mint";
 pub const RISK_SEED: &[u8] = b"risk";
+pub const ISSUER_SEED: &[u8] = b"issuer";
+pub const PREMIUM_SEED: &[u8] = b"premium";
 pub const MINT_DECIMALS: u8 = 6;
 pub const QUORUM: u8 = 2;
 
@@ -157,4 +159,26 @@ pub struct DistrictRisk {
     pub premium_bps: u16,
     pub updated_at: i64,
     pub bump: u8,
+}
+
+/// The key allowed to buy cover on a worker's behalf in one pool (`buy_policy_for`), set by the
+/// pool authority. A separate account so pools opened before it existed keep their layout.
+#[account]
+#[derive(InitSpace)]
+pub struct PoolIssuer {
+    pub pool: Pubkey,
+    pub issuer: Pubkey,
+    pub bump: u8,
+}
+
+/// One per funding transfer: its `init` stops a transfer from paying for two policies.
+#[account]
+#[derive(InitSpace)]
+pub struct PremiumReceipt {
+    pub pool: Pubkey,
+    pub holder: Pubkey,
+    pub policy: Pubkey,
+    pub reference: [u8; 32],
+    pub amount: u64,
+    pub paid_at: i64,
 }

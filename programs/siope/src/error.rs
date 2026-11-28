@@ -38,4 +38,8 @@ pub enum SiopeError {
     FaucetCooldown,
     #[msg("Holder does not hold this policy's NFT")]
     NotPolicyHolder,
+    #[msg("Signer is not this pool's issuer")]
+    NotIssuer,
+    #[msg("Amount paid does not equal the premium for this cover")]
+    PremiumMismatch,
 }

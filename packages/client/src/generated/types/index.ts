@@ -6,5 +6,6 @@
  * @see https://github.com/codama-idl/codama
  */
 
+export * from './coverTerms';
 export * from './policyStatus';
 export * from './poolTerms';

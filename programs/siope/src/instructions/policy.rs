@@ -62,57 +62,23 @@ impl BuyPolicy<'_> {
     ) -> Result<()> {
         let (bump, mint_bump) = bumps;
         let (district_code, state_code) = area;
-        require!(
-            daily_cover > 0 && district_code > 0 && state_code > 0,
-            SiopeError::InvalidTerms
-        );
-        require!(
-            (1..=MAX_POLICY_DAYS).contains(&days),
-            SiopeError::InvalidTerms
-        );
-        let pool = &mut self.pool;
-        let t = pool.terms;
-        let cover = rule(rules::max_payout(daily_cover, days))?;
-        let bps = rules::district_premium_bps(district_bps(&self.district_risk)?, t.premium_bps);
-        let premium = rule(rules::premium(daily_cover, days, bps))?;
-        require!(premium > 0, SiopeError::ZeroAmount);
-        // The premium joins liquidity first: it backs this cover too.
-        let liquidity = pool
-            .total_liquidity
-            .checked_add(premium)
-            .ok_or(SiopeError::Overflow)?;
-        let exposure = rule(rules::check_exposure(
-            liquidity,
-            pool.total_exposure,
-            cover,
-            t.max_exposure_bps,
-        ))?;
-        pool.total_liquidity = liquidity;
-        pool.total_exposure = exposure;
-        pool.policy_count += 1;
-
-        let start_ts = now()?
-            .checked_add(t.waiting_secs)
-            .ok_or(SiopeError::Overflow)?;
-        let end_ts = start_ts
-            .checked_add(days as i64 * rules::DAY)
-            .ok_or(SiopeError::Overflow)?;
-        self.policy.set_inner(Policy {
-            pool: pool.key(),
-            holder: self.holder.key(),
+        let terms = CoverTerms {
             nonce,
-            serial: pool.policy_count,
             district_code,
             state_code,
-            mint: self.policy_mint.key(),
-            daily_cover,
             days,
-            start_ts,
-            end_ts,
-            paid_days: 0,
-            status: PolicyStatus::Active,
+            daily_cover,
+        };
+        let holder = self.holder.key();
+        let premium = book_policy(
+            &mut self.pool,
+            &self.district_risk,
+            &mut self.policy,
+            holder,
+            self.policy_mint.key(),
+            terms,
             bump,
-        });
+        )?;
         pay_into_pool(
             &self.holder_token,
             &self.holder,
@@ -137,13 +103,89 @@ impl BuyPolicy<'_> {
     }
 }
 
+/// What a buyer asks for: the policy PDA nonce, the district and the cover.
+#[derive(AnchorSerialize, AnchorDeserialize, Clone, Copy, Debug)]
+pub struct CoverTerms {
+    pub nonce: u64,
+    pub district_code: u32,
+    pub state_code: u8,
+    pub days: u16,
+    pub daily_cover: u64,
+}
+
+/// Checks the terms, prices them at the district rate, books liquidity and exposure, and fills
+/// the policy for `holder`. Returns the premium; the caller moves it and mints the NFT.
+pub fn book_policy(
+    pool: &mut Account<Pool>,
+    risk: &UncheckedAccount,
+    policy: &mut Account<Policy>,
+    holder: Pubkey,
+    policy_mint: Pubkey,
+    c: CoverTerms,
+    bump: u8,
+) -> Result<u64> {
+    require!(
+        c.daily_cover > 0 && c.district_code > 0 && c.state_code > 0,
+        SiopeError::InvalidTerms
+    );
+    require!(
+        (1..=MAX_POLICY_DAYS).contains(&c.days),
+        SiopeError::InvalidTerms
+    );
+    let t = pool.terms;
+    let cover = rule(rules::max_payout(c.daily_cover, c.days))?;
+    let bps = rules::district_premium_bps(district_bps(risk)?, t.premium_bps);
+    let premium = rule(rules::premium(c.daily_cover, c.days, bps))?;
+    require!(premium > 0, SiopeError::ZeroAmount);
+    // The premium joins liquidity first: it backs this cover too.
+    let liquidity = pool
+        .total_liquidity
+        .checked_add(premium)
+        .ok_or(SiopeError::Overflow)?;
+    let exposure = rule(rules::check_exposure(
+        liquidity,
+        pool.total_exposure,
+        cover,
+        t.max_exposure_bps,
+    ))?;
+    pool.total_liquidity = liquidity;
+    pool.total_exposure = exposure;
+    pool.policy_count += 1;
+
+    let start_ts = now()?
+        .checked_add(t.waiting_secs)
+        .ok_or(SiopeError::Overflow)?;
+    let end_ts = start_ts
+        .checked_add(c.days as i64 * rules::DAY)
+        .ok_or(SiopeError::Overflow)?;
+    policy.set_inner(Policy {
+        pool: pool.key(),
+        holder,
+        nonce: c.nonce,
+        serial: pool.policy_count,
+        district_code: c.district_code,
+        state_code: c.state_code,
+        mint: policy_mint,
+        daily_cover: c.daily_cover,
+        days: c.days,
+        start_ts,
+        end_ts,
+        paid_days: 0,
+        status: PolicyStatus::Active,
+        bump,
+    });
+    Ok(premium)
+}
+
 /// The district's premium rate if the pool authority has set one (the PDA exists and is ours).
 fn district_bps(risk: &UncheckedAccount) -> Result<Option<u16>> {
     if risk.owner != &crate::ID || risk.data_is_empty() {
         return Ok(None);
     }
     let data = risk.try_borrow_data()?;
-    Ok(Some(DistrictRisk::try_deserialize(&mut &data[..])?.premium_bps))
+    Ok(Some(
+        DistrictRisk::try_deserialize(&mut &data[..])?.premium_bps,
+    ))
 }
 
 #[derive(Accounts)]

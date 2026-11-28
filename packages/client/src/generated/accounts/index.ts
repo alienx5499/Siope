@@ -13,3 +13,5 @@ export * from './faucetClaim';
 export * from './lpPosition';
 export * from './policy';
 export * from './pool';
+export * from './poolIssuer';
+export * from './premiumReceipt';

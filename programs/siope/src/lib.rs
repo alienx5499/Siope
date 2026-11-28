@@ -69,6 +69,16 @@ pub mod siope {
             .apply(nonce, (district_code, state_code), days, daily_cover, bumps)
     }
 
+    pub fn set_issuer(ctx: Context<SetIssuer>, issuer: Pubkey) -> Result<()> {
+        let bump = ctx.bumps.pool_issuer;
+        ctx.accounts.apply(issuer, bump)
+    }
+
+    pub fn buy_policy_for(ctx: Context<BuyPolicyFor>, order: PaidCover) -> Result<()> {
+        let bumps = (ctx.bumps.policy, ctx.bumps.policy_mint);
+        ctx.accounts.apply(order, bumps)
+    }
+
     pub fn attest_event(ctx: Context<AttestEvent>, report: EventReport) -> Result<()> {
         let bump = ctx.bumps.event;
         ctx.accounts.apply(report, bump)

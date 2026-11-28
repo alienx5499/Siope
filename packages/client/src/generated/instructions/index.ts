@@ -8,6 +8,7 @@
 
 export * from './attestEvent';
 export * from './buyPolicy';
+export * from './buyPolicyFor';
 export * from './claim';
 export * from './closePolicy';
 export * from './depositLiquidity';
@@ -16,4 +17,5 @@ export * from './faucet';
 export * from './initPool';
 export * from './setDisplay';
 export * from './setDistrictRisk';
+export * from './setIssuer';
 export * from './withdrawLiquidity';

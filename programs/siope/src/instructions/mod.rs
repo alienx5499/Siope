@@ -3,6 +3,7 @@
 pub mod attest;
 pub mod claim;
 pub mod faucet;
+pub mod issuer;
 pub mod liquidity;
 pub mod policy;
 pub mod policy_nft;
@@ -12,6 +13,7 @@ pub mod risk;
 pub use attest::*;
 pub use claim::*;
 pub use faucet::*;
+pub use issuer::*;
 pub use liquidity::*;
 pub use policy::*;
 pub use pool::*;
