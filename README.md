@@ -12,8 +12,7 @@
 <p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-a8322a?style=flat-square" alt="MIT license"></a> <a href="https://explorer.solana.com/address/Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh?cluster=devnet"><img src="https://img.shields.io/badge/Solana-devnet-14F195?style=flat-square&logo=solana&logoColor=white" alt="Program on Solana devnet"></a></p>
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.webp">
-  <img src="docs/images/hero.webp" alt="A small Indian district town at dusk with a stone stepwell, flat roofs, a closed tea stall and one tall signal tower, with the title Siope set in the empty sky">
+  <img src="https://github.com/user-attachments/assets/d2d43abf-e935-45fc-af3d-7a7ba3bc5ef7" alt="A small Indian district town at dusk with a stone stepwell, flat roofs, a closed tea stall and one tall signal tower, with the title Siope set in the empty sky">
 </picture>
 
 **Siope is a devnet prototype of a mutual cover pool for gig workers in India. A worker buys day-rate cover for their district. When a published government order shuts down mobile internet there, two attestors read the order from the public SFLC.in tracker with Firecrawl, both sign the same evidence hash on Solana, and the program pays every matching policy. Nobody files a claim, and a Hindi voice note follows, because voice calls still work when mobile data is cut. On devnet, a replay of a real 52-hour Kapurthala shutdown paid a 70 tUSDC policy 1,500 tUSDC with no claim filed.**
@@ -23,8 +22,8 @@ Built for the Dev3pack Global Hackathon 2026 (Solana).
 
 <p align="center"><picture><source media="(prefers-color-scheme: dark)" srcset="docs/images/built-with-dark.png"><img src="docs/images/built-with.png" alt="Built with Solana, Anchor, Rust, TypeScript, Bun, Next.js, Pollar, Firecrawl, ElevenLabs, Supabase and Vercel" width="860"></picture></p>
 
-- **Live demo:** https://siope.vercel.app (_goes live with the deploy_)
-- **Video (about 1:57):** VIDEO_URL
+- **Live demo:** https://siope.vercel.app (Solana devnet; Vercel, Mumbai region)
+- **Video (2:56):** https://youtu.be/5iPkFwGZ1lo
 - **Repo:** https://github.com/alienx5499/Siope
 - **Program (devnet):** [`Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh`](https://explorer.solana.com/address/Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh?cluster=devnet)
 
@@ -39,16 +38,34 @@ Everything runs on Solana devnet. Payouts are in tUSDC, a test token I minted wi
 | Devnet run | Faucet, buy, REPLAY of a real Kapurthala shutdown, two attests, 1,500 tUSDC paid ([measured](#measured-the-devnet-run)) |
 | Data | All 935 SFLC.in records scraped with Firecrawl; 2,929 of 2,954 district names matched to LGD codes ([measured](#measured-the-dataset)) |
 | Pricing | Each of 790 districts priced from its own shutdown history: 2% floor, 10.44% for the worst ([risk pricing](#risk-based-pricing)) |
-| Voice agent | Hindi and English; quotes cover and reads an unsigned transaction back before your wallet signs ([Siope Sahayak](#siope-sahayak-the-voice-helper)) |
+| Voice agent | Answers in the language you ask in, Hindi or English; quotes cover, reads your policies and the shutdown events in both pools (replays called out as REPLAY), and reads an unsigned transaction back before your wallet signs ([Siope Sahayak](#siope-sahayak-the-voice-helper)) |
 | Sign-in | Google or email through Pollar (a Pollar-managed Solana wallet), or Phantom, Solflare and Backpack ([Pollar wallets](#sign-in-with-google-pollar-wallets)) |
 | Policy | A soulbound Token-2022 NFT with its terms in on-chain metadata ([the policy card](#the-policy-card)) |
-| Tests | 72 program tests (LiteSVM) and 99 TypeScript tests, all passing ([tests](#tests)) |
+| Tests | 72 program tests (LiteSVM) and 133 TypeScript tests, all passing ([tests](#tests)) |
+| On chain | Anchor program, tUSDC mint, two pools and two attestors on devnet ([addresses](#devnet-addresses)) |
+
+## Devnet addresses
+
+| What | Address |
+| --- | --- |
+| Program (Anchor, Rust) | [`Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh`](https://explorer.solana.com/address/Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh?cluster=devnet) |
+| tUSDC mint ("Siope test USDC", test token with no value, fixed supply) | [`3FpLMKUBAjQSdHnNDhpwFDy2WqdTRnvr3TFKgKCCDNi7`](https://explorer.solana.com/address/3FpLMKUBAjQSdHnNDhpwFDy2WqdTRnvr3TFKgKCCDNi7?cluster=devnet) |
+| Main pool (3-day waiting period, real events only) | [`3Pt1M9soRsAuyuJT5W4kePEJp8p9n2HfhpHBDkz6qDux`](https://explorer.solana.com/address/3Pt1M9soRsAuyuJT5W4kePEJp8p9n2HfhpHBDkz6qDux?cluster=devnet) |
+| Demo pool (no waiting period, accepts REPLAY events) | [`DFxGn172hAYjT3J7GUZykEvGcf2BbcaPgMvGKXctHT18`](https://explorer.solana.com/address/DFxGn172hAYjT3J7GUZykEvGcf2BbcaPgMvGKXctHT18?cluster=devnet) |
+| Attestor 1 | [`C15YwUcmgZ6A9NU2MFfBtEEHvsxaRKCLgocgHAJBMtwN`](https://explorer.solana.com/address/C15YwUcmgZ6A9NU2MFfBtEEHvsxaRKCLgocgHAJBMtwN?cluster=devnet) |
+| Attestor 2 | [`8pwj4ck1SW2tjMWq5rZSwTPsRGhqC6EBZSrda9PgsbNn`](https://explorer.solana.com/address/8pwj4ck1SW2tjMWq5rZSwTPsRGhqC6EBZSrda9PgsbNn?cluster=devnet) |
+
+The same list is in [`deploy/devnet.json`](deploy/devnet.json).
 
 ## For judges: 5-minute path
 
-<!-- VIDEO_CHAPTERS: "Video: [0:00](VIDEO_URL) ... · [m:ss](VIDEO_URL?t=N) ..." from the final cut -->
+https://github.com/user-attachments/assets/0b5f65d5-12cb-48de-b679-2645ec6829f2
 
-<!-- SCREENSHOT: one key screenshot of the deployed app (the PAID policy card after the replay) with a dated caption -->
+Video: [0:00](https://youtu.be/5iPkFwGZ1lo) the problem · [0:13](https://youtu.be/5iPkFwGZ1lo?t=13) what Siope is · [0:22](https://youtu.be/5iPkFwGZ1lo?t=22) Pollar sign-in and buying cover · [0:48](https://youtu.be/5iPkFwGZ1lo?t=48) how two attestors confirm an order · [0:57](https://youtu.be/5iPkFwGZ1lo?t=57) REPLAY pays 1,500 test USDC · [1:06](https://youtu.be/5iPkFwGZ1lo?t=66) the Hindi voice note · [1:18](https://youtu.be/5iPkFwGZ1lo?t=78) the policy NFT on Solana Explorer, the hash check and Siope Sahayak · [1:55](https://youtu.be/5iPkFwGZ1lo?t=115) district pricing and the pool · [2:25](https://youtu.be/5iPkFwGZ1lo?t=145) how it is built
+
+<p align="center"><a href="https://siope.vercel.app/policy/EVnpA1XZy9J6RaxrybTWNvAko7Sg5HXDhjzPzHKksSuk"><img src="https://siope.vercel.app/api/policy/EVnpA1XZy9J6RaxrybTWNvAko7Sg5HXDhjzPzHKksSuk/image.svg" alt="Siope Policy No. 000001: the policy card for Kapurthala, Punjab, 28 Nov to 5 Dec 2026 at 500 tUSDC a day, with a PAID stamp for 1,500 tUSDC, a seal drawn from the policy address and a QR code to its verify page" width="420"></a></p>
+
+Siope Policy No. 000001 on the live app (28 Nov 2026): 7 days of Kapurthala cover bought for 70 tUSDC ([buy tx](https://explorer.solana.com/tx/3Ba7JMqbVFLjKw4e8iuooHXozLUQs8sCXUjkVUnLJjiChNdcugrELqZxgxNVp4qhcd8vezgejdS9eCKtWGcWCVGB?cluster=devnet)), then paid 1,500 tUSDC after a REPLAY of SFLC.in record 1511 ([payout tx](https://explorer.solana.com/tx/5pJxhDJJRsQ8xVu7cWBYLoBu1axEnpC8EtzvhAWNTgR7XUQEBE8HjVSj1TDZJXxPFxU3GycJu2YDv9h2WQf3utWH?cluster=devnet)). The image is drawn live from the policy's on-chain fields.
 
 1. Open the live demo and press **Sign in with Google (Pollar)**, or connect Phantom, Solflare or Backpack set to devnet (get devnet SOL for fees from the [Solana faucet](https://faucet.solana.com/) if you need it). With Pollar you need no wallet app and no SOL: see [Pollar wallets](#sign-in-with-google-pollar-wallets).
 2. On **Try the demo**, press **Get 10,000 tUSDC**. This works once per wallet every 24 hours.
@@ -62,14 +79,14 @@ The main pool works the same way but has a 3-day waiting period, so nobody can b
 
 ## Prize tracks
 
-- **Best App Overall on Solana:** one Anchor program in Rust holds the pool, sells cover, counts attestations, pays claims and mints the policy NFT. Everything that moves value happens on chain, and every client uses the typed `@solana/kit` client generated from the IDL.
-- **Dev3pack India Local Track:** Indian districts by their official LGD codes, Indian public data (SFLC.in), a Hindi voice helper and Hindi voice notes, and a problem Indian gig workers report.
+- **Best App Overall on Solana:** one Anchor program in Rust ([`programs/siope`](programs/siope)) holds the pool, sells cover, counts attestations, pays claims and mints the policy NFT. It is deployed to devnet at `Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh` ([all addresses](#devnet-addresses)), the repo has [setup steps](#run-locally), the [live demo](https://siope.vercel.app) runs against it, and the video is 1:57. Everything that moves value happens on chain, and every client uses the typed `@solana/kit` client generated from the IDL with Codama, plus Token-2022 for the policy NFT.
+- **Dev3pack India Local Track:** Indian districts by their official LGD codes, Indian public data (SFLC.in), a Hindi voice helper and Hindi voice notes, hosting in Mumbai, and a problem Indian gig workers report.
 - **Best Agentic App on Solana:** AI and Solana each do real work. Siope Sahayak turns a spoken question in Hindi or English into a transaction with confirmation before signing: its server tools read the chain, quote from the district's on-chain rate and build an unsigned `buy_policy` transaction, it reads that transaction back in plain words, and only your wallet signs. The attestors are agents too: each one scrapes the order with Firecrawl, extracts the fields, hashes the evidence and signs `attest_event` with its own key.
-- **Firecrawl:** Firecrawl is the data layer. `map` listed all 935 tracker records, one `batchScrape` pulled every page as markdown, `parse` read the government order PDFs, and the attestor's `scrape` with a JSON schema reads a page live. The markdown is the evidence hashed on chain, and the same pages price every district and draw the heatmap. Usage and credits are in [Firecrawl usage](#firecrawl-usage).
-- **Best Solana app built with ElevenLabs:** Siope Sahayak is built on ElevenLabs Agents, in Hindi with English mixed in, with four server tools and one client tool. The payout voice note in Hindi is made with ElevenLabs text to speech and cached by its hash.
-- **Pollar:** sign in with Google or email, get a Pollar-managed Solana wallet, pay the premium in a tUSDC transfer whose fee Pollar covers, and receive the soulbound policy NFT and payouts in that wallet. The product idea, the user flow and how Pollar is integrated are in [Pollar wallets](#sign-in-with-google-pollar-wallets).
-- **Best DeFi App:** a risk pool with LP shares, premiums that raise the share value, risk-based pricing per district, an exposure cap, and withdrawals that stop at the liquidity backing open cover.
-- **Supabase:** Sign in with Solana (Web3 auth), Postgres with row level security on every table, and storage buckets for card snapshots, evidence and private voice notes.
+- **Best Solana app using Firecrawl:** Firecrawl is the data layer. `map` listed all 935 tracker records, one `batchScrape` pulled every page as markdown, `parse` read the government order PDFs, and the attestor's `scrape` with a JSON schema reads a page live. The markdown is the evidence hashed on chain, and the same pages price every district and draw the heatmap. Usage and credits are in [Firecrawl usage](#firecrawl-usage).
+- **Best Solana app built with ElevenLabs:** Siope Sahayak is built on ElevenLabs Agents, which answers in the language of the question (Hindi or English, switched per question by ElevenLabs language detection), with four server tools and one client tool. The payout voice note in Hindi is made with ElevenLabs text to speech and cached by its hash.
+- **Best Solana app powered by Pollar:** sign in with Google or email, get a Pollar-managed Solana wallet, pay the premium in a tUSDC transfer whose fee Pollar covers, and receive the soulbound policy NFT and payouts in that wallet. The product idea, the user flow and how Pollar is integrated are in [Pollar wallets](#sign-in-with-google-pollar-wallets).
+- **Best DeFi App on Solana:** a risk pool with LP shares, premiums that raise the share value, risk-based pricing per district, an exposure cap, and withdrawals that stop at the liquidity backing open cover.
+- **Best Solana app using Supabase:** Sign in with Solana (Web3 auth), Postgres with row level security on every table, and storage buckets for card snapshots, evidence and private voice notes.
 
 ## Tools and where they are used
 
@@ -88,13 +105,13 @@ The main pool works the same way but has a 3-day waiting period, so nobody can b
 
 ## How it is built
 
-<p align="center"><img src="docs/images/architecture.webp" alt="Siope drawn as a town at dusk: the SFLC.in noticeboard, Firecrawl's reading desk, the ElevenLabs loudspeaker, the Supabase records house, the Next.js market hall, two attestor huts, the Solana stepwell at the centre, the worker's house with Pollar and the Vercel pillar, joined by labelled arrows: order page, markdown and SHA-256, attest_event 2 of 2, buy_policy, payout in tUSDC, voice note, agent tools, rows and voice notes, hosts" width="900"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/29728dee-15ac-4aca-8fbb-84d60bda8015" alt="Siope drawn as a town at dusk: the SFLC.in noticeboard, Firecrawl's reading desk, the ElevenLabs loudspeaker, the Supabase records house, the Next.js market hall, two attestor huts, the Solana stepwell at the centre, the worker's house with Pollar and the Vercel pillar, joined by labelled arrows: order page, markdown and SHA-256, attest_event 2 of 2, buy_policy, payout in tUSDC, voice note, agent tools, rows and voice notes, hosts" width="900"></p>
 
 The town is the system. The SFLC.in tracker is the noticeboard. Firecrawl, at the reading desk, turns the order page into markdown and fields. The two watch huts are the attestors: each hashes the markdown and signs `attest_event` with its own key. The stepwell is the Anchor program: it holds the pool, and when both attestors have signed the same window and hash, the sluice opens and `claim` pays each matching policy. The worker's wallet is a Pollar-managed wallet or Phantom. The Next.js app on Vercel sells cover and serves the API routes that the ElevenLabs voice agent calls, and Supabase keeps the index, the evidence archive and the private voice notes. The chain stays the source of truth.
 
 ## The problem
 
-<p align="center"><img src="docs/images/problem.webp" alt="An empty market lane in a small Indian town at dusk: dark shopfronts, upturned stools at a closed tea stall, a blank notice pinned to a wooden board and the signal tower far away" width="900"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/e984b4bc-0826-4eb6-8af2-7030e6a6bc67" alt="An empty market lane in a small Indian town at dusk: dark shopfronts, upturned stools at a closed tea stall, a blank notice pinned to a wooden board and the signal tower far away" width="900"></p>
 
 India had 65 internet shutdowns in 2025, the second most in the world and the most of any democracy, and 920 since 2016 ([Access Now, KeepItOn 2025](https://www.accessnow.org/internet-shutdowns-2025/)).
 
@@ -106,7 +123,7 @@ Automatic payouts on a public trigger already work for Indian informal workers. 
 
 ## What it does
 
-<p align="center"><img src="docs/images/how-it-works.webp" alt="Six cards joined by arrows: a rider buys cover at the stepwell, an order is pinned to the noticeboard, a spyglass reads it, two watch huts stamp the same card, the sluice opens, and a Hindi voice note reaches the rider at home" width="900"></p>
+<p align="center"><img src="https://github.com/user-attachments/assets/56c5f055-8ea5-460a-a7de-c42ef9392ff4" alt="Six cards joined by arrows: a rider buys cover at the stepwell, an order is pinned to the noticeboard, a spyglass reads it, two watch huts stamp the same card, the sluice opens, and a Hindi voice note reaches the rider at home" width="900"></p>
 
 1. **Buy cover.** Pick a district by its LGD code, a day rate and a term. The premium depends on how often that district lost the internet over the last five years: 2% of the cover for most districts, up to about 10% for the worst (see [Risk-based pricing](#risk-based-pricing)). The program refuses the purchase if open cover would pass 80% of the pool's liquidity. Your wallet receives a policy NFT: supply 1, mint authority revoked, and not transferable, because the cover belongs to the worker it protects.
 2. **Read the order.** Each attestor scrapes the SFLC.in record with Firecrawl into `{state, district, start, end, order_ref, source_url}`, maps the district name to its LGD code, and hashes the page markdown.
@@ -117,7 +134,12 @@ Automatic payouts on a public trigger already work for Indian informal workers. 
 
 ### Measured: the devnet run
 
-**1,500 tUSDC paid to a 70 tUSDC policy, with no claim filed.** `bun run e2e:devnet` on 27 Nov 2026 asked the faucet for 10,000 tUSDC, bought 7 days of Kapurthala cover at 500 tUSDC a day on the demo pool, and minted the soulbound NFT. Both attestors then signed a REPLAY of SFLC.in record 1511 (52 hours, so 3 lost days, the per-shutdown cap), and the crank paid 1,500 tUSDC ([payout tx](https://explorer.solana.com/tx/5WWcBKNNdaXGKvBzBrkMoCmdcjsvbfTZmmRFMYhdRe9GHf3iECnKLQKfv3ntZ7ZaWVbDZLzGUrajCCwbWAAEPVVe?cluster=devnet)). A second run also showed the cover cap: an older policy with one day left was paid one day. The app, run locally against devnet, paid a Muzaffarpur demo policy 400 tUSDC through `POST /api/replay` and stored PAID card snapshots.
+**1,500 tUSDC paid to a 70 tUSDC policy, with no claim filed.** On the live app on 28 Nov 2026, Siope Policy No. 000001 on the current demo pool was bought for 70 tUSDC and paid 1,500 tUSDC by a REPLAY of record 1511 ([buy](https://explorer.solana.com/tx/3Ba7JMqbVFLjKw4e8iuooHXozLUQs8sCXUjkVUnLJjiChNdcugrELqZxgxNVp4qhcd8vezgejdS9eCKtWGcWCVGB?cluster=devnet), [payout](https://explorer.solana.com/tx/5pJxhDJJRsQ8xVu7cWBYLoBu1axEnpC8EtzvhAWNTgR7XUQEBE8HjVSj1TDZJXxPFxU3GycJu2YDv9h2WQf3utWH?cluster=devnet), [policy page](https://siope.vercel.app/policy/EVnpA1XZy9J6RaxrybTWNvAko7Sg5HXDhjzPzHKksSuk)). The current main pool holds 8 confirmed past shutdowns from the tracker, attested 2 of 2 with their original windows.
+
+<!-- LIVE_RUN -->
+**Checked again on the live app, 28 Nov 2026 at 18:20 IST, with a fresh test wallet.** I drove https://siope.vercel.app in Chrome with a new devnet keypair behind a Wallet Standard test wallet: faucet 10,000 tUSDC ([tx](https://explorer.solana.com/tx/3nBBxFf2XEJGtTMZy1otMuUViXnYjVzU4XtSejaWwgUksqoA95XyPBd72kR22xjrEY1wsBs9hGctTZPCW78JXnaX?cluster=devnet)), 7 days of Kapurthala cover at 500 tUSDC a day for a 70 tUSDC premium, Policy No. 000003 minted as a soulbound NFT ([tx](https://explorer.solana.com/tx/2CZVSA8L6z6xadmmn4DHFNfJKXnNK4ifgbib7dJmpQxd6oWamRcD8BJNjn7jAWp6Hd5K8gbM6Hgv5z5sFBmFy9wE?cluster=devnet)), then a REPLAY of record 1511 read live through Firecrawl, signed by attestor 1 ([tx](https://explorer.solana.com/tx/4d1juxUd5SSGxdxjeLfsigwYL6G43Ja9DFipyEewZKFjDrqr1wUjeXbTiHCgZ3JqykbLdR3jtz6fzA5zsNrrcNtZ?cluster=devnet)) and attestor 2 ([tx](https://explorer.solana.com/tx/27raWhaKqp9KppEfp93w3PhB2A4th1BrRcyCX4BqUsrPN2JButEg8hLEgcXv7sbJ1cs3jtMBVVogosxUkUUMzpvX?cluster=devnet)), paid 1,500 tUSDC ([payout](https://explorer.solana.com/tx/4n9TPUQTrqYnqq9wuDQnnHEPKoGbgAtZraFw2iiMTJBvxxrFJBtpACMQqgiCboQnLqaAhfa4sQN3VckCDKJnExV4?cluster=devnet)) and the card turned PAID ([policy page](https://siope.vercel.app/policy/99wACPHkKE1uGcmHQSeDPdEqwDECJ9LLyRGGoT5qG85o)). The Hindi voice note played from the payout, and Siope Sahayak answered a Hindi quote question (70 tUSDC) and an English "was I paid?" question (1,500 tUSDC for three days).
+<!-- /LIVE_RUN -->
+
 
 ### Measured: the dataset
 
@@ -125,7 +147,7 @@ Automatic payouts on a public trigger already work for Indian informal workers. 
 
 ### Siope Sahayak, the voice helper
 
-Ask "मेरी पॉलिसी का क्या हाल है?" or "quote 7 days of cover in Muzaffarpur". The agent runs on ElevenLabs Agents in Hindi with English mixed in, and its speech recognition handles the spoken question, so there is no separate transcription step. Its tools:
+Ask "मेरी पॉलिसी का क्या हाल है?" or "quote 7 days of cover in Muzaffarpur". The agent runs on ElevenLabs Agents. It starts in English, and its language detection switches it to Hindi when you ask in Hindi, so each answer comes in the language of the question. It speaks English with ElevenLabs Flash v2 and switches to Hindi with Turbo v2.5 and a Hindi voice when you ask in Hindi. Its speech recognition handles the spoken question, so there is no separate transcription step. `policy_status` and `district_events` look in both pools, the main pool and the demo pool, through the same query the events page uses. Replayed events come back marked REPLAY, and the agent says so. Each tool returns at most 8 rows. Its tools:
 
 | Tool | Kind | What it does |
 | --- | --- | --- |
@@ -166,18 +188,23 @@ What the worker does:
 3. Pick a district and press **Pay the premium with Pollar**. The server quotes the premium from the chain, and Pollar shows the tUSDC payment to Siope and waits for a yes before it signs.
 4. The server checks that payment on chain, and the issuer key calls `buy_policy_for`. The policy and its soulbound NFT land in the worker's Pollar wallet, and claims pay that wallet like any other.
 
+After you buy, the app waits for devnet to confirm the transaction, then opens your policy card. With Pollar it shows each step: quote, your approval, then Siope issuing the policy.
+
+**Checked with a real sign-in on the live app, 28 Nov 2026 at 19:47 IST.** I signed in on https://siope.vercel.app with my own Google account through Pollar and got the Pollar wallet `DibwASUht5amuLyxWu3sh57yiKTVDSJrDLeDcnF9sMHZ`. I asked the faucet for 10,000 tUSDC ([tx](https://explorer.solana.com/tx/2XsgB2FR9qiceVQjXXGJFwP3xUAaYT8t8HdH2xiQDHVEtcr84B8a3a883R3QN1W5LAimScbG8u2g4CAwmeaCX1fi?cluster=devnet)), then pressed **Pay the premium with Pollar** for 7 days of Kapurthala cover at 500 tUSDC a day. Pollar showed its own confirm screen for the 70 tUSDC payment and I clicked Confirm ([premium transfer](https://explorer.solana.com/tx/3bKyULe1QjKnMbCcY7MVuj5edBvokGmtYjTmiLyUPDfFEeHR8CBfjnR35qdLwpvv19obKmQDaLVJDG6kg14DrYDj?cluster=devnet)). The issuer then called `buy_policy_for` ([tx](https://explorer.solana.com/tx/4VyAwpQCvHY6ZfWnrLKMVYpuDeCgeRZY3NDZB41fQyQc33JWQDHZY6gNJ78JNE1Yy1eyfgj1kvaPrnXx5zuAzJiV?cluster=devnet)), and Siope Policy No. 000004 landed in the Pollar wallet as a soulbound Token-2022 NFT ([policy page](https://siope.vercel.app/policy/BxidCiaQfM5qnL5mceop2JowXWG9JjLqkNWLexBESMcA)).
+
 How it is built:
 
 - **Sign-in.** `@pollar/react` 0.12 gives the login modal and the payment confirmation. The browser forwards its Pollar access token to `/api/auth/pollar`. The server confirms it with Pollar's `POST /v3/tokens/verify` and the app's secret key, finds the user's Solana wallet, and issues the same session cookie a wallet sign-in gets, so the voice helper and the Supabase rows see the same wallet.
 - **Why an issuer.** On Solana a Pollar-managed wallet signs only Pollar's own transaction shapes (SOL and SPL transfers through `sendPayment`), not calls to my program. So the worker makes a plain tUSDC transfer, and the program has a second way to buy: `buy_policy_for`, signed by an issuer key the pool authority names with `set_issuer`. It runs the same checks as `buy_policy` (district rate, exposure cap, waiting period), takes the premium from the issuer's escrow account and mints the NFT to the worker's wallet. A `PremiumReceipt` account keyed by the SHA-256 of the payment's transaction signature means one payment buys one policy, and the program refuses a paid amount that is not the premium. Claims already paid whoever holds the NFT, so payouts did not change. The Phantom and Solflare path is untouched.
 - **Fees.** Pollar covers the network fees for Pollar wallets (charged to the app's Pollar credits), including the premium transfer once tUSDC is listed under Tokens with sponsored transfers on (`bun run pollar:token`). The program call and the faucet send are paid by Siope's own issuer and faucet keys.
 - **Retries.** Each purchase is an order with the premium fixed before the worker pays. Settling it again returns the same policy; the on-chain receipt decides.
+- **Files.** Client: [`app/src/lib/client/pollar.tsx`](app/src/lib/client/pollar.tsx) (provider), [`app/src/components/PollarSignIn.tsx`](app/src/components/PollarSignIn.tsx), [`app/src/lib/client/pollar-cover.ts`](app/src/lib/client/pollar-cover.ts) (premium payment). Server: [`app/src/app/api/auth/pollar`](app/src/app/api/auth/pollar), [`app/src/app/api/pollar`](app/src/app/api/pollar) (orders, faucet, webhook), [`app/src/lib/server/pollar.ts`](app/src/lib/server/pollar.ts), [`packages/adapters/src/pollar.ts`](packages/adapters/src/pollar.ts) (token check), [`packages/core/src/flows/sponsored.ts`](packages/core/src/flows/sponsored.ts) (order settlement). Program: [`issuer.rs`](programs/siope/src/instructions/issuer.rs), [`refund.rs`](programs/siope/src/instructions/refund.rs), tests in [`programs/siope/tests/issuer.rs`](programs/siope/tests/issuer.rs). Data: [`supabase/migrations/20261128160000_pollar.sql`](supabase/migrations/20261128160000_pollar.sql). Setup: [`scripts/pollar-token.ts`](scripts/pollar-token.ts).
 - **Webhooks.** `/api/pollar/webhook` checks `X-Pollar-Signature` (HMAC-SHA256 of the raw body), drops repeated deliveries and settles the payer's open order through the same path. Pollar lists webhooks as upcoming, so the endpoint stays off until a webhook secret is set, and nothing depends on it.
 
 Pollar limits:
 
 - Pollar's local cash-out rails today cover Bolivia, Brazil and Argentina. Siope does not offer cash-out to rupees, and tUSDC is a devnet test token with no value.
-- The issuer is a trusted key: a worker pays first and the issuer then buys the policy. If the program refuses an order after payment (say the pool hit its exposure cap in between, or the amount is wrong), the issuer sends the payment back with `refund_premium`. The same receipt account guards both paths, so a payment buys one policy or is refunded once, never both. This instruction ships with the program upgrade.
+- The issuer is a trusted key: a worker pays first and the issuer then buys the policy. If the program refuses an order after payment (say the pool hit its exposure cap in between, or the amount is wrong), the issuer sends the payment back with `refund_premium`. The same receipt account guards both paths, so a payment buys one policy or is refunded once, never both.
 - The voice helper's buy tool builds a transaction for a wallet that signs it. For a Pollar wallet it can quote and read policies, but buying goes through the cover page.
 
 ### Where the artwork lives
@@ -187,11 +214,15 @@ The master card artwork can be stored in two places, picked with `ART_STORE`:
 - `supabase` (default): the `policy-cards` bucket under `master/`.
 - `irys`: a permanent upload on Irys devnet.
 
-Either way, `bun run art:upload` hashes the file and writes the SHA-256 to both pools with `set_display`. Every new policy NFT carries that hash, so anyone can fetch the art from either copy and check it against the chain. Both copies hold the placeholder art today and give the same hash. The final art is in [`app/public/nft/art.webp`](app/public/nft/art.webp) (2048 x 2048); `bun run art:upload` stores it and writes its hash to both pools once the app is deployed.
+Either way, `bun run art:upload` hashes the file and writes the SHA-256 to both pools with `set_display`. Every new policy NFT carries that hash, so anyone can fetch the art and check it against the chain. The current pools record the final art, [`app/public/nft/art.webp`](app/public/nft/art.webp) (2048 x 2048), stored in Supabase Storage. The Irys copy holds the placeholder art the previous pools recorded.
 
 ### The policy card
 
+<p align="center"><img src="https://github.com/user-attachments/assets/0c59994c-e93d-47e3-9df0-c00130734c77" alt="The policy NFT artwork: a rider beside a closed shop under a red sun, with a signal tower" width="420"></p>
+
 The NFT's terms live on chain in Token-2022 metadata fields: serial, district and state LGD codes, cover window, day rate, policy address, artwork hash and "devnet, test USDC, no value". The `uri` points to a metadata JSON served by the app, and its image is a card drawn from those fields: the artwork as the hero, and, on a quiet band over the calm bottom quarter of the art, the district, window and day rate, the serial number, a status stamp (ACTIVE, PAID with amount and date, or EXPIRED), a seal drawn from the policy address so no two cards look alike, and a QR code to the verify page. The card embeds a 1024-pixel copy of the art ([`card-art.jpg`](app/public/nft/card-art.jpg)) so the PNG snapshots render it too. On each status change the app stores an SVG and PNG snapshot. The on-chain fields are the source of truth; the image is a view of them. The master artwork is my own; its SHA-256 is stored in each pool and in every NFT, and the policy page can check it.
+
+Card image URLs carry the card's version (`?v=active`, `?v=paid-3`), so the CDN can keep each picture for good and a payout shows on the next page load. The policy page is rendered on every request, and `metadata.json` is cached for at most a second.
 
 ## The shutdown dataset
 
@@ -205,6 +236,8 @@ The output is [`data/sflc/shutdowns.json`](data/sflc/shutdowns.json): one row pe
 
 ## Risk-based pricing
 
+<p align="center"><img src="https://github.com/user-attachments/assets/284bd13b-4e78-4ffa-aead-709237290d5d" alt="The stepwell at dusk, the shared pool that pays every policy in a district" width="100%"></p>
+
 For each LGD district, I take every recorded shutdown in the five years before the dataset date, merge overlapping windows, and count the days they touch (a started day counts, like a payout). That gives shutdown days per year. The premium is that chance of losing a covered day, with a margin, kept between a floor and a cap:
 
 ```
@@ -214,7 +247,7 @@ premium     = daily_cover x days x premium_bps / 10,000
 
 The floor equals the pools' default rate, so a district with no history pays 2%. With today's data 21 districts sit above the floor; Churachandpur, Manipur, at 25.4 days a year, pays 10.44%. The rule is one pure function ([`risk.ts`](packages/core/src/model/risk.ts)) used by the cover page, the voice agent's `quote` tool and `bun run risk:push`, which writes each district's rate to the program.
 
-On chain, a `DistrictRisk` account per pool and district holds `premium_bps`. Only the pool authority can set it (`set_district_risk`), and `buy_policy` charges it when it exists, else the pool default. The account is checked by its seeds, so a buyer cannot pass a cheaper district's rate. This program change is built and tested but not yet deployed to devnet; until then the deployed program charges 200 bps everywhere.
+On chain, a `DistrictRisk` account per pool and district holds `premium_bps`. Only the pool authority can set it (`set_district_risk`), and `buy_policy` charges it when it exists, else the pool default. The account is checked by its seeds, so a buyer cannot pass a cheaper district's rate. The upgraded program is on devnet, and `risk:push` wrote 225 district rates to each current pool (225 `DistrictRisk` accounts per pool on chain); a district without an account pays the 2% pool default, which equals the floor.
 
 ## The heatmap
 
@@ -243,10 +276,11 @@ The landing page shows India by district, shaded by shutdown days per year in fi
 
 ### Check it yourself
 
-- **Evidence:** on any event page, press **Recompute hash**, or run `curl -s <app>/api/evidence/1511 | shasum -a 256` and compare with the event account's `evidence_hash`.
-- **Artwork:** until the deploy-day upload, the recorded art is the placeholder, in Supabase Storage at https://jlketuiivqwnumwwoilo.supabase.co/storage/v1/object/public/policy-cards/master/art.svg and on Irys at https://devnet.irys.xyz/3posHrasrdjAFJy7d2HF6MyWMqYgAHo89mydE4vpJrVv. Both hash to the SHA-256 (`1e0b8ec5...`) stored in both pools.
+- **Evidence:** on any event page, press **Recompute hash**, or download its **Raw snapshot text** and run `shasum -a 256` on it, then compare with the event account's `evidence_hash`. A live attest stores the exact page text Firecrawl returned under its hash before either attestor signs, because the tracker page itself changes later.
+- **Artwork:** `curl -s https://jlketuiivqwnumwwoilo.supabase.co/storage/v1/object/public/policy-cards/master/art.webp | shasum -a 256` gives `fd078660e001c67c862370fafb6c9116c349af7d5146629249b32e110ef7e463`, the hash stored in both pools and in every new policy NFT.
 - **Privacy:** with a signed-in wallet, `/api/me/voice-notes` returns only that wallet's notes. Another wallet gets none, because row level security picks the rows.
 - **Program rules:** `cargo test -p siope` runs every rule and attack against the built program in LiteSVM.
+- **Deployed bytes:** `solana program dump Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh dep.so --url devnet` and `anchor build`, then compare `shasum -a 256 dep.so target/deploy/siope.so`. Addresses are in [Devnet addresses](#devnet-addresses).
 
 ## What it checks and what it does not
 
@@ -307,13 +341,13 @@ Keys live in the gitignored `.keys/` folder. Optional environment: `FIRECRAWL_AP
 
 ## Deploy
 
-The app deploys to Vercel from `app/` (region `bom1`, Mumbai; settings in [`app/vercel.json`](app/vercel.json)). The program is already on devnet; `bun run program:upgrade --dry-run` checks the build, the upgrade authority and the SOL before an upgrade. The voice agent is pointed at the deployed app with `bun run agent:push -- --base-url <app>`.
+The app runs on Vercel at https://siope.vercel.app, deployed from `app/` (functions in `bom1`, Mumbai; settings in [`app/vercel.json`](app/vercel.json)). The program is on devnet; `bun run program:upgrade --dry-run` checks the build, the upgrade authority and the SOL before an upgrade. The voice agent is pointed at the deployed app with `bun run agent:push -- --base-url <app>`.
 
 ## Tests
 
 ```sh
 cargo test -p siope     # 72 tests: pure rules plus every instruction and attack in LiteSVM
-bun run test            # 99 tests: core, adapters (HTTP mocked), agent push
+bun run test            # 133 tests: core, adapters (HTTP mocked), agent push and language, cache headers, contrast
 bun run typecheck
 bun run --cwd app lint
 ```
@@ -336,14 +370,14 @@ Data: [SFLC.in Internet Shutdowns Tracker](https://internetshutdowns.in/), licen
 
 ## What's next
 
-- Phone calls through a telephony provider such as Twilio, so the payout reaches a worker with no smartphone.
+- Next: a phone line, because calls keep working when data is cut. I plan to add it through a telephony provider such as Twilio, so the payout also reaches a worker with no smartphone.
 - Independent attestor operators instead of two keys run by me.
 - Compressed policy NFTs (Metaplex Bubblegum) at a fraction of a cent each.
 - A licensed insurer as partner, paying out in rupees, with Solana as the record of triggers and payouts.
 
 ## Built during the event
 
-I wrote all the code here during the hackathon, starting 27 Nov 2026.
+I wrote all the code here during the hackathon, starting 27 Nov 2026. Open-source libraries are used as listed in the lockfiles.
 
 ## License
 
