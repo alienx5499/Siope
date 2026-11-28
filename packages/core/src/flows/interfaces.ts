@@ -1,4 +1,5 @@
 // What the flows need from the outside world (chain, tracker, voice, storage). Adapters implement these.
+import type { TokenTransfer } from "../model/sponsored";
 import type { ShutdownRecord } from "../model/tracker";
 
 export type TrackerReading = {
@@ -107,4 +108,49 @@ export interface TextCache {
   get(key: string): Promise<string | null>;
   put(key: string, text: string): Promise<void>;
   keys(): Promise<string[]>;
+}
+
+export interface TransferReader {
+  /** The confirmed transaction's token balances, or null while it is not confirmed (or unknown). */
+  tokenTransfer(signature: string): Promise<TokenTransfer | null>;
+}
+
+export type IssueOrder = BuyRequest & { reference: Uint8Array; paid: bigint };
+
+/** The pool's issuer key: buys cover for a wallet that paid it the premium (`buy_policy_for`). */
+export interface CoverIssuer {
+  readonly address: string;
+  readonly mint: string;
+  /** Premium the program will charge, from the pool's terms and the district's rate on chain. */
+  premium(districtCode: number, days: number, dailyCover: bigint): Promise<bigint>;
+  /** The policy a reference already paid for, if any. */
+  receipt(reference: Uint8Array): Promise<{ policy: string; holder: string } | null>;
+  buyFor(order: IssueOrder): Promise<{ policy: string; signature: string }>;
+}
+
+/** Server-signed test-token sends for wallets that cannot sign the on-chain faucet. */
+export interface FaucetSender {
+  send(to: string): Promise<string>;
+}
+
+/** One faucet send per user and per wallet in a window; `release` gives the slot back after a failed send. */
+export interface FaucetLimiter {
+  take(userId: string, wallet: string): Promise<boolean>;
+  release(userId: string, wallet: string): Promise<void>;
+}
+
+/** A quoted purchase for a Pollar wallet: the premium is fixed before the worker pays it. */
+export type CoverOrder = BuyRequest & { id: string; pool: string; premium: bigint; signature?: string; policy?: string };
+
+export interface OrderStore {
+  create(o: CoverOrder): Promise<void>;
+  get(id: string): Promise<CoverOrder | null>;
+  /** The holder's newest order that has no payment yet (webhook path). */
+  latestOpen(holder: string): Promise<CoverOrder | null>;
+  settle(id: string, signature: string, policy: string): Promise<void>;
+}
+
+/** Remembers webhook deliveries; false when this id was already handled. */
+export interface EventLog {
+  firstSeen(id: string): Promise<boolean>;
 }
