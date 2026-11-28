@@ -5,6 +5,7 @@ import { FIXTURE_SLUGS } from "@siope/adapters/tracker";
 import { deps } from "@/lib/server/deps";
 import { cardFor, findPolicy } from "@/lib/server/views";
 import { snapshotCard } from "@/lib/server/cards";
+import { archiveEvidence } from "@/lib/server/evidence";
 
 async function snapshotPaid(policy: string, amount: bigint) {
   const found = await findPolicy(policy);
@@ -26,7 +27,7 @@ export async function POST(req: Request) {
   const d = deps();
   const writer = await d.writer("demo");
   const chainNow = Math.floor(Date.now() / 1000);
-  const events = await attestRecord({ tracker: d.tracker, writer, log }, { trackerId, replay: true, now: chainNow });
+  const events = await attestRecord({ tracker: d.tracker, writer, log, archive: archiveEvidence }, { trackerId, replay: true, now: chainNow });
   const pool = await d.readers.demo.poolState();
   const payouts = [];
   for (const e of events) {

@@ -4,12 +4,15 @@ import { trackerUrl } from "@siope/adapters/tracker";
 import { findEvent, trackerForHash } from "@/lib/server/views";
 import { shutdownRow, SFLC_CREDIT } from "@/lib/server/dataset";
 import { EvidenceCheck } from "@/components/EvidenceCheck";
+import { archivedEvidence } from "@/lib/server/evidence";
 
 export default async function EventPage({ params }: { params: Promise<{ event: string }> }) {
   const { event } = await params;
   const e = await findEvent(event);
   if (!e) notFound();
-  const trackerId = await trackerForHash(e.evidenceHash);
+  const known = await trackerForHash(e.evidenceHash);
+  const archived = known ? null : await archivedEvidence(e.evidenceHash);
+  const trackerId = known ?? archived?.trackerId;
   const row = trackerId ? shutdownRow(trackerId) : undefined;
   const order = row?.order;
   return (
@@ -57,7 +60,13 @@ export default async function EventPage({ params }: { params: Promise<{ event: s
           <a href={`https://explorer.solana.com/address/${e.address}?cluster=devnet`}>Event account on Solana Explorer</a>
         </p>
       </div>
-      {trackerId ? <EvidenceCheck trackerId={trackerId} onChain={e.evidenceHash} /> : <p className="note">This event was attested from a live Firecrawl snapshot.</p>}
+      {known ? (
+        <EvidenceCheck src={`/api/evidence/${known}`} onChain={e.evidenceHash} />
+      ) : archived ? (
+        <EvidenceCheck src={archived.url} onChain={e.evidenceHash} live />
+      ) : (
+        <p className="note">This event was attested from a live Firecrawl snapshot that was not archived.</p>
+      )}
     </section>
   );
 }

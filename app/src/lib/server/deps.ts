@@ -48,6 +48,8 @@ function build() {
     store: storeFromEnv("voice-notes", PUBLIC_FILES, "/files", true),
     records: recordsFromEnv(),
     cards: storeFromEnv("policy-cards", join(PUBLIC_FILES, "cards"), "/files/cards"),
+    // Public bucket: the exact snapshot text each live attest hashed, so anyone can re-hash it.
+    evidence: storeFromEnv("evidence", join(PUBLIC_FILES, "evidence"), "/files/evidence"),
     async writer(pool: "main" | "demo") {
       const s = await loadSigners();
       return poolServices(conn, d.pools[pool], s.attestors, s.cranker).writer;
