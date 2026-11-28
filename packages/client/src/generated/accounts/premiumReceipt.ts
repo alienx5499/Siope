@@ -6,24 +6,24 @@
  * @see https://github.com/codama-idl/codama
  */
 
-import { assertAccountExists, assertAccountsExist, combineCodec, decodeAccount, fetchEncodedAccount, fetchEncodedAccounts, fixDecoderSize, fixEncoderSize, getAddressDecoder, getAddressEncoder, getBytesDecoder, getBytesEncoder, getI64Decoder, getI64Encoder, getStructDecoder, getStructEncoder, getU64Decoder, getU64Encoder, transformEncoder, type Account, type Address, type ClientWithRpc, type EncodedAccount, type FetchAccountConfig, type FetchAccountsConfig, type FixedSizeCodec, type FixedSizeDecoder, type FixedSizeEncoder, type GetAccountInfoApi, type GetMultipleAccountsApi, type HasAddress, type MaybeAccount, type MaybeEncodedAccount, type ReadonlyUint8Array } from '@solana/kit';
+import { assertAccountExists, assertAccountsExist, combineCodec, decodeAccount, fetchEncodedAccount, fetchEncodedAccounts, fixDecoderSize, fixEncoderSize, getAddressDecoder, getAddressEncoder, getBooleanDecoder, getBooleanEncoder, getBytesDecoder, getBytesEncoder, getI64Decoder, getI64Encoder, getStructDecoder, getStructEncoder, getU64Decoder, getU64Encoder, transformEncoder, type Account, type Address, type ClientWithRpc, type EncodedAccount, type FetchAccountConfig, type FetchAccountsConfig, type FixedSizeCodec, type FixedSizeDecoder, type FixedSizeEncoder, type GetAccountInfoApi, type GetMultipleAccountsApi, type HasAddress, type MaybeAccount, type MaybeEncodedAccount, type ReadonlyUint8Array } from '@solana/kit';
 
 export const PREMIUM_RECEIPT_DISCRIMINATOR: ReadonlyUint8Array = new Uint8Array([129, 22, 23, 224, 22, 16, 181, 215]);
 
 export function getPremiumReceiptDiscriminatorBytes(): ReadonlyUint8Array { return fixEncoderSize(getBytesEncoder(), 8).encode(PREMIUM_RECEIPT_DISCRIMINATOR); }
 
-export type PremiumReceipt = { discriminator: ReadonlyUint8Array; pool: Address; holder: Address; policy: Address; reference: ReadonlyUint8Array; amount: bigint; paidAt: bigint;  };
+export type PremiumReceipt = { discriminator: ReadonlyUint8Array; pool: Address; holder: Address; policy: Address; reference: ReadonlyUint8Array; amount: bigint; paidAt: bigint; refunded: boolean;  };
 
-export type PremiumReceiptArgs = { pool: Address | HasAddress; holder: Address | HasAddress; policy: Address | HasAddress; reference: ReadonlyUint8Array; amount: number | bigint; paidAt: number | bigint;  };
+export type PremiumReceiptArgs = { pool: Address | HasAddress; holder: Address | HasAddress; policy: Address | HasAddress; reference: ReadonlyUint8Array; amount: number | bigint; paidAt: number | bigint; refunded: boolean;  };
 
 /** Gets the encoder for {@link PremiumReceiptArgs} account data. */
 export function getPremiumReceiptEncoder(): FixedSizeEncoder<PremiumReceiptArgs> {
-    return transformEncoder(getStructEncoder([['discriminator', fixEncoderSize(getBytesEncoder(), 8)], ['pool', getAddressEncoder()], ['holder', getAddressEncoder()], ['policy', getAddressEncoder()], ['reference', fixEncoderSize(getBytesEncoder(), 32)], ['amount', getU64Encoder()], ['paidAt', getI64Encoder()]]), (value) => ({ ...value, discriminator: PREMIUM_RECEIPT_DISCRIMINATOR }));
+    return transformEncoder(getStructEncoder([['discriminator', fixEncoderSize(getBytesEncoder(), 8)], ['pool', getAddressEncoder()], ['holder', getAddressEncoder()], ['policy', getAddressEncoder()], ['reference', fixEncoderSize(getBytesEncoder(), 32)], ['amount', getU64Encoder()], ['paidAt', getI64Encoder()], ['refunded', getBooleanEncoder()]]), (value) => ({ ...value, discriminator: PREMIUM_RECEIPT_DISCRIMINATOR }));
 }
 
 /** Gets the decoder for {@link PremiumReceipt} account data. */
 export function getPremiumReceiptDecoder(): FixedSizeDecoder<PremiumReceipt> {
-    return getStructDecoder([['discriminator', fixDecoderSize(getBytesDecoder(), 8)], ['pool', getAddressDecoder()], ['holder', getAddressDecoder()], ['policy', getAddressDecoder()], ['reference', fixDecoderSize(getBytesDecoder(), 32)], ['amount', getU64Decoder()], ['paidAt', getI64Decoder()]]);
+    return getStructDecoder([['discriminator', fixDecoderSize(getBytesDecoder(), 8)], ['pool', getAddressDecoder()], ['holder', getAddressDecoder()], ['policy', getAddressDecoder()], ['reference', fixDecoderSize(getBytesDecoder(), 32)], ['amount', getU64Decoder()], ['paidAt', getI64Decoder()], ['refunded', getBooleanDecoder()]]);
 }
 
 /** Gets the codec for {@link PremiumReceipt} account data. */
@@ -76,5 +76,5 @@ export async function fetchAllMaybePremiumReceipt(
 }
 
 export function getPremiumReceiptSize(): number {
-  return 152;
+  return 153;
 }

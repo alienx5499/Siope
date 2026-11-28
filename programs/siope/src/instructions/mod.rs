@@ -8,6 +8,7 @@ pub mod liquidity;
 pub mod policy;
 pub mod policy_nft;
 pub mod pool;
+pub mod refund;
 pub mod risk;
 
 pub use attest::*;
@@ -17,6 +18,7 @@ pub use issuer::*;
 pub use liquidity::*;
 pub use policy::*;
 pub use pool::*;
+pub use refund::*;
 pub use risk::*;
 
 use anchor_lang::prelude::*;

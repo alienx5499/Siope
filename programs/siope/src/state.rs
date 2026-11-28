@@ -171,7 +171,8 @@ pub struct PoolIssuer {
     pub bump: u8,
 }
 
-/// One per funding transfer: its `init` stops a transfer from paying for two policies.
+/// One per funding transfer: its `init` stops a transfer from paying for two policies, or from
+/// being both spent and refunded. A refund leaves `policy` as the default key.
 #[account]
 #[derive(InitSpace)]
 pub struct PremiumReceipt {
@@ -181,4 +182,5 @@ pub struct PremiumReceipt {
     pub reference: [u8; 32],
     pub amount: u64,
     pub paid_at: i64,
+    pub refunded: bool,
 }

@@ -15,6 +15,7 @@ export * from './depositLiquidity';
 export * from './expirePolicy';
 export * from './faucet';
 export * from './initPool';
+export * from './refundPremium';
 export * from './setDisplay';
 export * from './setDistrictRisk';
 export * from './setIssuer';

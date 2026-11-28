@@ -79,6 +79,10 @@ pub mod siope {
         ctx.accounts.apply(order, bumps)
     }
 
+    pub fn refund_premium(ctx: Context<RefundPremium>, refund: PremiumRefund) -> Result<()> {
+        ctx.accounts.apply(refund)
+    }
+
     pub fn attest_event(ctx: Context<AttestEvent>, report: EventReport) -> Result<()> {
         let bump = ctx.bumps.event;
         ctx.accounts.apply(report, bump)

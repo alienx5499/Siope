@@ -128,6 +128,7 @@ impl BuyPolicyFor<'_> {
             reference: order.reference,
             amount: premium,
             paid_at: now()?,
+            refunded: false,
         });
         transfer_from_signer(
             &self.escrow,
