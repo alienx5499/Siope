@@ -192,3 +192,57 @@ fn only_pool_authority_sets_display() {
             .contains("ConstraintHasOne")
     );
 }
+
+#[test]
+fn expired_policy_cannot_claim() {
+    // Expiry released the policy's exposure, so a late payout would be unbacked.
+    let (mut env, w, policy) = covered();
+    let event = env.confirm(report(MUZAFFARPUR, START + 4 * DAY, START + 5 * DAY));
+    let end = env.read::<Policy>(&policy).end_ts;
+    env.warp(end + 7 * DAY);
+    env.expire(&w, policy).unwrap();
+    assert_rejected(env.claim(&w, policy, event), "PolicyNotActive");
+}
+
+#[test]
+fn closing_and_rebuying_the_same_policy_cannot_claim_an_event_twice() {
+    let mut env = Env::with_pool(true, 10_000 * USDC);
+    let w = env.funded(100 * USDC);
+    let policy = env.buy(&w, 1, KAPURTHALA, 2, 20 * USDC).unwrap();
+    let mut r = report(KAPURTHALA, START + 60, START + 60 + 2 * DAY);
+    r.replay = true;
+    let event = env.confirm(r);
+    env.claim(&w, policy, event).unwrap();
+    env.close_policy(&w, policy).unwrap();
+    // same nonce: the same policy address, inside the same event's window
+    assert_eq!(env.buy(&w, 1, KAPURTHALA, 2, 20 * USDC).unwrap(), policy);
+    let e = env.claim(&w, policy, event).unwrap_err();
+    assert!(e.contains("already in use"), "second payout must fail: {e}");
+}
+
+#[test]
+fn lp_cannot_withdraw_from_another_lps_position() {
+    let (mut env, _lp) = Env::with_lp(1_000 * USDC);
+    let mallory = env.funded(0);
+    assert_rejected(env.withdraw(&mallory, 1), "AccountNotInitialized");
+    assert_eq!(env.balance_of(&mallory), 0);
+}
+
+#[test]
+fn replaced_issuer_loses_its_rights() {
+    let mut env = Env::new();
+    let (old, new) = (env.funded(100 * USDC), env.funded(100 * USDC));
+    let authority = env.authority.insecure_clone();
+    env.set_issuer(&authority, key(&old)).unwrap();
+    env.set_issuer(&authority, key(&new)).unwrap();
+    let worker = Pubkey::new_unique();
+    env.token_account(ata(&worker, &env.mint), &worker, 0);
+    let cover = (MUZAFFARPUR, 30, 50 * USDC);
+    assert_rejected(
+        env.buy_for(&old, worker, cover, ([1; 32], 30 * USDC)),
+        "NotIssuer",
+    );
+    assert_rejected(env.refund(&old, worker, [2; 32], 1), "NotIssuer");
+    env.buy_for(&new, worker, cover, ([1; 32], 30 * USDC))
+        .unwrap();
+}

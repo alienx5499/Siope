@@ -3,7 +3,7 @@
 use anchor_spl::associated_token;
 use anchor_spl::token::ID as TOKEN_PROGRAM;
 use anchor_spl::token_2022::ID as TOKEN_2022;
-use siope::{CoverTerms, PaidCover, accounts, instruction as ixn};
+use siope::{CoverTerms, PaidCover, PremiumRefund, accounts, instruction as ixn};
 
 use super::*;
 
@@ -62,6 +62,43 @@ impl Env {
         };
         self.send(a, ixn::BuyPolicyFor { order }, &[issuer])
             .map(|_| policy)
+    }
+
+    /// The issuer returns `amount` of a worker's payment `reference` to the worker's tUSDC ATA.
+    pub fn refund(
+        &mut self,
+        issuer: &Keypair,
+        holder: Pubkey,
+        reference: [u8; 32],
+        amount: u64,
+    ) -> Result<(), String> {
+        let to = ata(&holder, &self.mint);
+        self.refund_to(issuer, holder, to, reference, amount)
+    }
+
+    pub fn refund_to(
+        &mut self,
+        issuer: &Keypair,
+        holder: Pubkey,
+        holder_token: Pubkey,
+        reference: [u8; 32],
+        amount: u64,
+    ) -> Result<(), String> {
+        let i = key(issuer);
+        let a = accounts::RefundPremium {
+            issuer: i,
+            pool_issuer: issuer_pda(&self.pool),
+            pool: self.pool,
+            holder,
+            receipt: premium_pda(&reference),
+            escrow: ata(&i, &self.mint),
+            holder_token,
+            mint: self.mint,
+            token_program: TOKEN_PROGRAM,
+            system_program: SYSTEM,
+        };
+        let refund = PremiumRefund { reference, amount };
+        self.send(a, ixn::RefundPremium { refund }, &[issuer])
     }
 
     /// `owner` tries to move its policy NFT to a fresh wallet (ATA create, then TransferChecked).

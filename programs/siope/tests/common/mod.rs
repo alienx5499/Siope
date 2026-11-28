@@ -2,9 +2,11 @@
 #![allow(dead_code)]
 
 mod addresses;
+mod build;
 mod issuer;
 mod ix;
 
+use build::assert_fresh_build;
 #[allow(unused_imports)]
 pub use issuer::assert_soulbound;
 pub use ix::assert_rejected;
@@ -24,8 +26,6 @@ use solana_instruction::{AccountMeta, Instruction};
 pub use solana_keypair::Keypair;
 use solana_signer::Signer;
 use solana_transaction::Transaction;
-use std::path::Path;
-use std::time::SystemTime;
 
 pub use anchor_lang::prelude::Pubkey;
 
@@ -36,8 +36,7 @@ pub const USDC: u64 = 1_000_000;
 /// LGD district codes: Muzaffarpur (Bihar), Kapurthala (Punjab).
 pub const MUZAFFARPUR: u32 = 208;
 pub const KAPURTHALA: u32 = 35;
-const SO: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../target/deploy/siope.so");
-const SRC: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/src");
+pub use build::SO;
 const SYSTEM: Pubkey = anchor_lang::system_program::ID;
 
 pub fn terms(demo: bool) -> PoolTerms {
@@ -68,31 +67,6 @@ pub fn key(k: &Keypair) -> Pubkey {
 }
 
 pub const FAUCET_SUPPLY: u64 = 1_500_000_000 * USDC;
-
-fn newest(dir: &Path) -> SystemTime {
-    std::fs::read_dir(dir)
-        .expect("source directory")
-        .map(|e| e.expect("entry").path())
-        .map(|p| {
-            if p.is_dir() {
-                newest(&p)
-            } else {
-                p.metadata().unwrap().modified().unwrap()
-            }
-        })
-        .max()
-        .unwrap_or(SystemTime::UNIX_EPOCH)
-}
-
-/// Tests run the built .so, so a source edit without `anchor build` would test old code.
-fn assert_fresh_build() {
-    let so = Path::new(SO);
-    assert!(so.exists(), "build first: anchor build");
-    assert!(
-        so.metadata().unwrap().modified().unwrap() >= newest(Path::new(SRC)),
-        "target/deploy/siope.so is older than src/: run anchor build first"
-    );
-}
 
 pub fn report(district: u32, start: i64, end: i64) -> EventReport {
     EventReport {
@@ -131,8 +105,13 @@ impl Env {
 
     pub fn bare() -> Self {
         assert_fresh_build();
+        Self::bare_on(SO)
+    }
+
+    /// An empty chain running the program binary at `so` (the upgrade test starts on the devnet build).
+    pub fn bare_on(so: &str) -> Self {
         let mut svm = LiteSVM::new();
-        svm.add_program_from_file(addr(&siope::ID), SO).unwrap();
+        svm.add_program_from_file(addr(&siope::ID), so).unwrap();
         let authority = Keypair::new();
         let pool = pool_pda(&key(&authority), 0);
         let mut env = Env {
@@ -154,6 +133,14 @@ impl Env {
             env.airdrop(&k);
         }
         env
+    }
+
+    /// Replaces the program binary in place, as `solana program deploy` does on upgrade; accounts stay.
+    pub fn upgrade_to_built(&mut self) {
+        assert_fresh_build();
+        self.svm
+            .add_program_from_file(addr(&siope::ID), SO)
+            .unwrap();
     }
 
     pub fn put_mint(&mut self, at: Pubkey, authority: Option<Pubkey>) {
