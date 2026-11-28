@@ -32,8 +32,7 @@ export function SiteHeader() {
   return (
     <header className="masthead">
       <Link href="/" className="wordmark" aria-label="Siope, home">
-        <Image className="only-light" src="/logo-light.png" alt="" width={34} height={34} priority />
-        <Image className="only-dark" src="/logo-dark.png" alt="" width={34} height={34} priority />
+        <Image src="/logo-light.png" alt="" width={34} height={34} priority />
         <span aria-hidden="true">Siope</span>
       </Link>
       <button type="button" className="btn ghost menu-toggle" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}>

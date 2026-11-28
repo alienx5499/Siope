@@ -70,7 +70,7 @@
 
 .card-img { width: 100%; height: auto; display: block; border-radius: 4px; }
 
-/* District heatmap: one accent ramp mixed from the seal colour, so dark mode follows the tokens.
+/* District heatmap: one accent ramp mixed from the seal colour.
    The map keeps its data and behaviour; only the frame, legend and tooltip are dressed. */
 .heatmap { position: relative; padding: 24px 20px 16px; background: var(--sheet); border: 2px solid var(--ink); border-radius: 8px 16px 10px 14px / 14px 8px 16px 10px; box-shadow: 4px 5px 0 var(--shadow); }
 .heatmap::before { content: ""; position: absolute; top: -7px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--ink); }
@@ -172,12 +172,10 @@
 @keyframes lm-dots { 0%, 64% { opacity: 0; } 70%, 93% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes lm-ring { 0%, 70% { opacity: 0; stroke-dashoffset: 1; } 70.5% { opacity: 1; stroke-dashoffset: 1; } 88%, 93% { opacity: 1; stroke-dashoffset: 0; } 100% { opacity: 0; stroke-dashoffset: 0; } }
 
-/* 404: its own street scene under the text. On light paper its sky is the page, so the sides and foot fade out;
-   on dark paper it sits as a ruled band. */
+/* 404: its own street scene under the text. Its sky is the page, so the sides and foot fade out. */
 .lost { padding: clamp(40px, 8vh, 96px) 0 0; }
 .lost-scene { margin-top: 32px; }
 .lost-scene .plate-img { display: block; width: 100%; height: auto; mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, #000 88%, transparent); mask-composite: intersect; }
-@media (prefers-color-scheme: dark) { .lost-scene .plate-img { mask-image: none; border-block: 1.5px solid var(--ink); } }
 .lost .actions { display: flex; flex-wrap: wrap; gap: 12px; }
 
 @media (prefers-reduced-motion: reduce) {

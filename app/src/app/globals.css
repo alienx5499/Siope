@@ -24,33 +24,9 @@
   --edge-card: 255px 14px 225px 14px / 14px 225px 14px 255px;
   --edge-chip: 14px 4px 12px 6px / 6px 12px 4px 14px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* One theme: the paper world of the illustrations, the policy card and the film. */
   color-scheme: light;
 }
-/* Dark follows the system setting. */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #171614;
-    --paper-2: #201e1b;
-    --sheet: #1d1c19;
-    --ink: #ece6da;
-    --ink-2: #c4bdb0;
-    --muted: #8f897f;
-    --muted-text: #a39d92;
-    --rule: #3a3631;
-    --seal: #e06a5d;
-    --seal-soft: #3a211d;
-    --ok: #7fb898;
-    --shadow: rgb(0 0 0 / 0.45);
-    color-scheme: dark;
-  }
-}
-/* Theme-paired images: .only-light / .only-dark */
-.only-dark { display: none !important; }
-@media (prefers-color-scheme: dark) {
-  .only-light { display: none !important; }
-  .only-dark { display: revert !important; }
-}
-
 * { box-sizing: border-box; }
 html, body { margin: 0; padding: 0; }
 html { scroll-padding-top: calc(var(--header-h) + 16px); }

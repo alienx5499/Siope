@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { IBM_Plex_Mono, IBM_Plex_Sans, Newsreader } from "next/font/google";
 import Link from "next/link";
 import { Providers } from "@/components/Providers";
@@ -24,6 +24,9 @@ export const metadata: Metadata = {
   openGraph: { type: "website", siteName: "Siope", title: "Siope", description, images: [card] },
   twitter: { card: "summary_large_image", title: "Siope", description, images: [card] },
 };
+
+// Light only: the browser chrome and form controls match the paper.
+export const viewport: Viewport = { themeColor: "#f4efe6", colorScheme: "light" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -7,8 +7,7 @@ import { Arcs } from "./Arcs";
 export function HomeHero() {
   return (
     <section className="hero-art">
-      <Image className="art only-light" src="/art/hero-plate-light.webp" alt="A small Indian district town at dusk: a stone stepwell, flat roofs and one tall signal tower" fill priority sizes="100vw" />
-      <Image className="art only-dark" src="/art/hero-plate-dark.webp" alt="" fill priority sizes="100vw" />
+      <Image className="art" src="/art/hero-plate-light.webp" alt="A small Indian district town at dusk: a stone stepwell, flat roofs and one tall signal tower" fill priority sizes="100vw" />
       <div className="scene" aria-hidden="true">
         <Arcs className="tower-arcs l" />
         <Arcs className="tower-arcs r" />
