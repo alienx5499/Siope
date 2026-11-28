@@ -9,7 +9,7 @@ const DEV_SECRET = "siope-local-dev-secret-change-me";
 export function sessionSecret(): string {
   const s = process.env.SESSION_SECRET;
   if (!s && process.env.NODE_ENV === "production") throw new Error("SESSION_SECRET must be set in production");
-  return s ?? DEV_SECRET;
+  return s || DEV_SECRET; // an empty SESSION_SECRET= line counts as unset
 }
 
 export async function currentSession(): Promise<Session | null> {
