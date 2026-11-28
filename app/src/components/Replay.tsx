@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { formatTusdc } from "@siope/core/model/money";
 import { explorerTx } from "@/lib/client/tx";
+import { VoiceNote } from "./VoiceNote";
 
 export type ReplayOption = { trackerId: string; label: string; districts: string; window: string; hours: number };
 type Result = {
@@ -64,7 +65,7 @@ export function Replay({ options, wallet }: { options: ReplayOption[]; wallet?: 
               <img className="slip" src="/art/sprites/slip.webp" alt="" width={200} height={157} />
               <span>
               <strong>{formatTusdc(BigInt(p.amount))} tUSDC</strong> to your wallet · <a href={explorerTx(p.signature)} target="_blank" rel="noreferrer">payout tx</a> ·{" "}
-              {p.voiceUrl.includes(".mp3") ? <audio controls src={p.voiceUrl} /> : <a href={p.voiceUrl}>voice note script (add ELEVENLABS_API_KEY for audio)</a>} ·{" "}
+              {p.voiceUrl.includes(".mp3") ? <VoiceNote src={p.voiceUrl} /> : <a href={p.voiceUrl}>voice note script (add ELEVENLABS_API_KEY for audio)</a>} ·{" "}
               <Link href={`/policy/${p.policy}`}>policy card</Link>
               </span>
             </p>

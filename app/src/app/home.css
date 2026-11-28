@@ -79,3 +79,8 @@
 .pool-events h3 { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
 .pool-events .kicker { margin: -4px 0 12px; }
 .pool-events .note { margin: 12px 0 0; }
+.voice-note { display: inline-flex; align-items: center; gap: 10px; padding: 4px 10px 4px 4px; background: var(--sheet); border: 1.5px solid var(--ink); border-radius: var(--edge-chip); vertical-align: middle; }
+.voice-play { min-width: 40px; padding: 6px 10px; font-size: 13px; line-height: 1; }
+.voice-seek { width: 140px; accent-color: var(--seal); }
+.voice-seek:focus-visible, .voice-play:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
+.voice-time { font-size: 12px; color: var(--muted-text); }
