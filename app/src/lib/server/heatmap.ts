@@ -4,17 +4,17 @@ import { istDate } from "@siope/core/model/card/format";
 import { districtByCode } from "@siope/core/model/districts";
 import { PRICING } from "@siope/core/model/risk";
 import { HEAT_ROWS, type HeatRow } from "./dataset";
-import { districtShapes, MAP_H, MAP_W } from "./map";
+import { indiaMap } from "./map";
 
 /** Upper bounds of the five colour steps, in shutdown-days per year. */
 export const STEPS = [0.5, 2, 5, 15, Infinity];
-export const STEP_LABELS = ["under 0.5", "0.5 to 2", "2 to 5", "5 to 15", "15 or more"];
+export const STEP_LABELS = ["Under half a day", "Half a day to 2 days", "2 to 5 days", "5 to 15 days", "15 days or more"];
 const step = (daysPerYear: number) => STEPS.findIndex((s) => daysPerYear < s) + 1;
 export const pct = (bps: number) => `${(bps / 100).toFixed(bps % 100 ? 2 : 0)}%`;
 
-/** One map district: outline, colour step 0 to 5, and tooltip lines (name, history, last, premium). */
-export type HeatShape = { d: string; s: number; t: [string, string, string, string] };
-export type HeatmapData = { w: number; h: number; shapes: HeatShape[] };
+/** One map district: LGD code, outline, colour step 0 to 5, and tooltip lines (name, history, last, premium). */
+export type HeatShape = { l: number; d: string; s: number; t: [string, string, string, string] };
+export type HeatmapData = { w: number; h: number; shapes: HeatShape[]; states: string; nation: string };
 
 function tip(lgd: number, r: HeatRow | undefined): HeatShape["t"] {
   const d = districtByCode(lgd);
@@ -28,10 +28,11 @@ let data: HeatmapData | null = null;
 export function heatmapData(): HeatmapData {
   if (data) return data;
   const byLgd = new Map(HEAT_ROWS.map((r) => [r.lgd, r]));
-  const shapes = districtShapes().map(({ lgd, d }) => {
+  const { w, h, districts, states, nation } = indiaMap();
+  const shapes = districts.map(({ lgd, d }) => {
     const r = byLgd.get(lgd);
-    return { d, s: r ? step(r.daysPerYear) : 0, t: tip(lgd, r) };
+    return { l: lgd, d, s: r ? step(r.daysPerYear) : 0, t: tip(lgd, r) };
   });
-  data = { w: MAP_W, h: MAP_H, shapes };
+  data = { w, h, shapes, states, nation };
   return data;
 }

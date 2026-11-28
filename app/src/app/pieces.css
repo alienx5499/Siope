@@ -74,33 +74,61 @@
    The map keeps its data and behaviour; only the frame, legend and tooltip are dressed. */
 .heatmap { position: relative; padding: 24px 20px 16px; background: var(--sheet); border: 2px solid var(--ink); border-radius: 8px 16px 10px 14px / 14px 8px 16px 10px; box-shadow: 4px 5px 0 var(--shadow); }
 .heatmap::before { content: ""; position: absolute; top: -7px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--ink); }
-.heatmap svg { width: 100%; height: auto; display: block; }
-.heatmap path { stroke: var(--sheet); stroke-width: 0.3; }
-.heatmap path:hover { stroke: var(--ink); stroke-width: 1; }
+.heatmap svg { width: 100%; height: auto; display: block; overflow: visible; }
+/* Hairlines stay 0.5 to 1.5 px at any drawn size. */
+.heatmap path { vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.heatmap path[data-i] { stroke: color-mix(in oklab, var(--ink) 22%, var(--sheet)); stroke-width: 0.6px; }
+.heatmap .states { fill: none; stroke: color-mix(in oklab, var(--ink) 62%, var(--sheet)); stroke-width: 1px; pointer-events: none; }
+.heatmap .nation { fill: none; stroke: var(--ink); stroke-width: 1.5px; pointer-events: none; }
+.heatmap .lift-halo { fill: none; stroke: var(--sheet); stroke-width: 5px; pointer-events: none; filter: drop-shadow(0 2px 2px var(--shadow)); }
+.heatmap .lift { fill: none; stroke: var(--seal); stroke-width: 2px; pointer-events: none; }
 .h0 { fill: var(--paper-2); background: var(--paper-2); }
 .h1 { fill: color-mix(in oklab, var(--seal) 18%, var(--paper-2)); background: color-mix(in oklab, var(--seal) 18%, var(--paper-2)); }
 .h2 { fill: color-mix(in oklab, var(--seal) 38%, var(--paper-2)); background: color-mix(in oklab, var(--seal) 38%, var(--paper-2)); }
 .h3 { fill: color-mix(in oklab, var(--seal) 58%, var(--paper-2)); background: color-mix(in oklab, var(--seal) 58%, var(--paper-2)); }
 .h4 { fill: color-mix(in oklab, var(--seal) 80%, var(--paper-2)); background: color-mix(in oklab, var(--seal) 80%, var(--paper-2)); }
 .h5 { fill: var(--seal); background: var(--seal); }
-.heat-svg { position: relative; max-width: 620px; margin-inline: auto; aspect-ratio: 600 / 680; }
+.heat-svg { position: relative; }
 .heat-tip {
-  position: absolute; transform: translate(14px, -50%); pointer-events: none; display: grid; gap: 2px; z-index: 2;
+  position: absolute; left: 0; top: 0; pointer-events: none; display: grid; gap: 2px; z-index: 2; will-change: transform;
   background: var(--sheet); color: var(--ink); border: 2px solid var(--ink); border-radius: 10px 4px 9px 5px / 5px 9px 4px 10px;
   padding: 8px 12px; font-size: 0.84rem; white-space: nowrap; box-shadow: 3px 4px 0 var(--shadow);
 }
+.heat-tip[hidden] { display: none; }
 .heat-tip strong { font-family: var(--serif); font-weight: 500; font-size: 1rem; }
 .heat-tip span { color: var(--ink-2); }
-.legend { list-style: none; padding: 12px 0 0; margin: 12px 0; display: flex; flex-wrap: wrap; gap: 8px 16px; font-size: 0.84rem; color: var(--ink-2); border-top: 1px dashed var(--rule); }
+.legend { margin: 12px 0 4px; padding: 12px 0 0; border-top: 1px dashed var(--rule); font-size: 0.84rem; color: var(--ink-2); }
+.legend figcaption { font-family: var(--serif); font-size: 0.95rem; color: var(--ink); margin-bottom: 8px; }
+.legend ol { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px 16px; }
 .legend li { display: inline-flex; align-items: center; gap: 6px; }
 .legend span { display: inline-block; width: 16px; height: 16px; border: 1.5px solid var(--ink); border-radius: 5px 2px 4px 3px; }
-.heat-table { margin: 8px 0 12px; }
-.heat-table summary { cursor: pointer; color: var(--ink); min-height: 44px; display: flex; align-items: center; text-decoration: underline; text-decoration-color: var(--muted); text-underline-offset: 3px; }
-.heat-table summary:hover { text-decoration-color: var(--seal); text-decoration-thickness: 2px; }
-.heat-table table { width: 100%; border-collapse: collapse; font-size: 0.88rem; display: block; max-height: 420px; overflow: auto; }
-.heat-table th, .heat-table td { text-align: left; padding: 6px 10px 6px 0; border-top: 1px dashed var(--rule); }
-.heat-table td { font-family: var(--mono); }
-.heatmap .note { margin: 0; }
+/* Map and table side by side from 1024 px; the table panel takes the map's height and scrolls inside it,
+   so selecting, sorting or filtering never changes the box's size. */
+.heat-intro { max-width: var(--measure); margin-bottom: 24px; }
+.heat-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+@media (min-width: 1024px) { .heat-panel { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); align-items: stretch; } }
+.heat-map { width: 100%; max-width: 620px; margin-inline: auto; }
+.heat-table { position: relative; display: flex; flex-direction: column; min-height: 0; height: 420px; }
+@media (min-width: 1024px) { .heat-table { height: auto; contain: size; } } /* takes the row height the map sets, adds none of its own */
+.heat-search input { width: 100%; min-height: 44px; margin-bottom: 10px; }
+.heat-scroll { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; border: 1.5px solid var(--rule); border-radius: 6px 10px 6px 8px; }
+.heat-table table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+.heat-table thead th { position: sticky; top: 0; z-index: 1; background: var(--sheet); border-bottom: 1.5px solid var(--ink); text-align: left; padding: 8px 8px; font-weight: 500; white-space: nowrap; }
+.heat-table tbody th, .heat-table td { text-align: left; padding: 4px 8px; border-top: 1px dashed var(--rule); font-weight: 400; }
+.heat-table td.num { font-family: var(--mono); white-space: nowrap; }
+.heat-table tbody tr { cursor: pointer; }
+.heat-table tbody tr:hover { background: var(--paper-2); }
+.heat-table tbody tr[aria-selected="true"] { background: var(--seal-soft); box-shadow: inset 3px 0 0 var(--seal); }
+.heat-table tbody button { min-height: 36px; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; text-align: left; cursor: pointer; }
+.heat-table .sort { padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 500; cursor: pointer; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+.heat-none { margin: 16px 8px; color: var(--muted-text); }
+.heat-loading { position: absolute; inset: 0; margin: auto; }
+.heatmap .cursor { fill: none; stroke: var(--ink); stroke-width: 2px; stroke-dasharray: 3 2; pointer-events: none; }
+.heatmap .lift.sel { stroke-width: 2.5px; }
+.heatmap svg:focus { outline: none; }
+.heatmap svg:focus-visible { outline: 3px solid var(--seal); outline-offset: 4px; }
+.heatmap .credit { margin: 8px 0 0; font-size: 0.78rem; color: var(--muted-text); }
+.heatmap .credit a { color: inherit; }
 
 /* Loader: the Siope logo draws itself. The seal dot presses in, the three arcs draw on one by one, the outer
    two break into dashes and dots, the ring closes. Unanimated (reduced motion) every shape rests as the finished

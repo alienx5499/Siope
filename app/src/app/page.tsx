@@ -53,15 +53,15 @@ export default async function Home() {
       </section>
 
       <section className="section">
-        <div className="wrap grid2">
-          <div>
+        <div className="wrap">
+          <div className="heat-intro">
             <h2 className="sec">Five years of shutdowns, district by district</h2>
             <p>
               I scraped all {DATASET_SIZE} records of the SFLC.in tracker with Firecrawl and matched each district to its LGD code. The darker a district, the more days a year it
               lost to shutdowns. That number sets its premium: a district that rarely goes dark pays the 2% floor, and the worst, {HEAT_ROWS[0]?.name}, pays{" "}
               {pct(HEAT_ROWS[0]?.premiumBps ?? 200)} of the cover.
             </p>
-            <p className="note">Hover a district for its count, last shutdown and premium. The table under the map has the same numbers.</p>
+            <p className="note">Pick a district on the map or in the table to see its days lost, last shutdown and premium. The two stay in step.</p>
           </div>
           <Heatmap />
         </div>
