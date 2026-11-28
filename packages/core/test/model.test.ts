@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { hindiNumber, hindiTusdc } from "../src/model/hindi";
 import { daysToPay, fieldValue, overlapDays, premium, quote, DAY } from "../src/model/cover";
 import { districtByCode, districtByName } from "../src/model/districts";
 import { formatTusdc } from "../src/model/money";
@@ -83,5 +84,23 @@ describe("cover form fields", () => {
     expect(fieldValue("900", 365)).toBe(365);
     expect(fieldValue("0", 365)).toBe(1);
     expect(fieldValue("2.7", 365)).toBe(2);
+  });
+});
+
+describe("hindi numbers for the voice note", () => {
+  test("amounts are spoken as people say them", () => {
+    expect(hindiNumber(0)).toBe("शून्य");
+    expect(hindiNumber(99)).toBe("निन्यानबे");
+    expect(hindiNumber(70)).toBe("सत्तर");
+    expect(hindiNumber(500)).toBe("पाँच सौ");
+    expect(hindiNumber(1500)).toBe("पंद्रह सौ");
+    expect(hindiNumber(3500)).toBe("पैंतीस सौ");
+    expect(hindiNumber(10_000)).toBe("दस हज़ार");
+    expect(hindiNumber(1250)).toBe("एक हज़ार दो सौ पचास");
+    expect(hindiNumber(2_000_000)).toBe("बीस लाख");
+    expect(hindiNumber(1_23_45_678)).toBe("एक करोड़ तेईस लाख पैंतालीस हज़ार छह सौ अठहत्तर");
+    expect(hindiTusdc(1_500_000_000n)).toBe("पंद्रह सौ");
+    expect(hindiTusdc(1_500_500_000n)).toBe("1,500.5");
+    expect(() => hindiNumber(-1)).toThrow();
   });
 });
