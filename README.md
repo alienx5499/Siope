@@ -41,7 +41,7 @@ Everything runs on Solana devnet. Payouts are in tUSDC, a test token I minted wi
 | Voice agent | Answers in the language you ask in, Hindi or English; quotes cover, reads your policies and the shutdown events in both pools (replays called out as REPLAY), and reads an unsigned transaction back before your wallet signs ([Siope Sahayak](#siope-sahayak-the-voice-helper)) |
 | Sign-in | Google or email through Pollar (a Pollar-managed Solana wallet), or Phantom, Solflare and Backpack ([Pollar wallets](#sign-in-with-google-pollar-wallets)) |
 | Policy | A soulbound Token-2022 NFT with its terms in on-chain metadata ([the policy card](#the-policy-card)) |
-| Tests | 72 program tests (LiteSVM) and 133 TypeScript tests, all passing ([tests](#tests)) |
+| Tests | 72 program tests (LiteSVM) and 132 TypeScript tests, all passing ([tests](#tests)) |
 | On chain | Anchor program, tUSDC mint, two pools and two attestors on devnet ([addresses](#devnet-addresses)) |
 
 ## Devnet addresses
@@ -346,7 +346,7 @@ The app runs on Vercel at https://siope.vercel.app, deployed from `app/` (functi
 
 ```sh
 cargo test -p siope     # 72 tests: pure rules plus every instruction and attack in LiteSVM
-bun run test            # 133 tests: core, adapters (HTTP mocked), agent push and language, cache headers, contrast
+bun run test            # 132 tests: core, adapters (HTTP mocked), agent push and language, cache headers, contrast
 bun run typecheck
 bun run --cwd app lint
 ```
