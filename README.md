@@ -27,7 +27,7 @@ Built for the Dev3pack Global Hackathon 2026 (Solana).
 - **Repo:** https://github.com/alienx5499/Siope
 - **Program (devnet):** [`Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh`](https://explorer.solana.com/address/Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh?cluster=devnet)
 
-<!-- VIDEO_EMBED: paste the GitHub video attachment URL on its own line here -->
+https://github.com/user-attachments/assets/0b5f65d5-12cb-48de-b679-2645ec6829f2
 
 Everything runs on Solana devnet. Payouts are in tUSDC, a test token I minted with no value. Replays of real past shutdowns are labelled REPLAY on chain and on screen.
 
@@ -59,8 +59,6 @@ The same list is in [`deploy/devnet.json`](deploy/devnet.json).
 
 ## For judges: 5-minute path
 
-https://github.com/user-attachments/assets/0b5f65d5-12cb-48de-b679-2645ec6829f2
-
 Video: [0:00](https://youtu.be/5iPkFwGZ1lo) the problem · [0:13](https://youtu.be/5iPkFwGZ1lo?t=13) what Siope is · [0:22](https://youtu.be/5iPkFwGZ1lo?t=22) Pollar sign-in and buying cover · [0:48](https://youtu.be/5iPkFwGZ1lo?t=48) how two attestors confirm an order · [0:57](https://youtu.be/5iPkFwGZ1lo?t=57) REPLAY pays 1,500 test USDC · [1:06](https://youtu.be/5iPkFwGZ1lo?t=66) the Hindi voice note · [1:18](https://youtu.be/5iPkFwGZ1lo?t=78) the policy NFT on Solana Explorer, the hash check and Siope Sahayak · [1:55](https://youtu.be/5iPkFwGZ1lo?t=115) district pricing and the pool · [2:25](https://youtu.be/5iPkFwGZ1lo?t=145) how it is built
 
 <p align="center"><a href="https://siope.vercel.app/policy/EVnpA1XZy9J6RaxrybTWNvAko7Sg5HXDhjzPzHKksSuk"><img src="https://siope.vercel.app/api/policy/EVnpA1XZy9J6RaxrybTWNvAko7Sg5HXDhjzPzHKksSuk/image.svg" alt="Siope Policy No. 000001: the policy card for Kapurthala, Punjab, 28 Nov to 5 Dec 2026 at 500 tUSDC a day, with a PAID stamp for 1,500 tUSDC, a seal drawn from the policy address and a QR code to its verify page" width="420"></a></p>
@@ -79,7 +77,7 @@ The main pool works the same way but has a 3-day waiting period, so nobody can b
 
 ## Prize tracks
 
-- **Best App Overall on Solana:** one Anchor program in Rust ([`programs/siope`](programs/siope)) holds the pool, sells cover, counts attestations, pays claims and mints the policy NFT. It is deployed to devnet at `Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh` ([all addresses](#devnet-addresses)), the repo has [setup steps](#run-locally), the [live demo](https://siope.vercel.app) runs against it, and the video is 1:57. Everything that moves value happens on chain, and every client uses the typed `@solana/kit` client generated from the IDL with Codama, plus Token-2022 for the policy NFT.
+- **Best App Overall on Solana:** one Anchor program in Rust ([`programs/siope`](programs/siope)) holds the pool, sells cover, counts attestations, pays claims and mints the policy NFT. It is deployed to devnet at `Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh` ([all addresses](#devnet-addresses)), the repo has [setup steps](#run-locally), the [live demo](https://siope.vercel.app) runs against it, and the video is 2:56. Everything that moves value happens on chain, and every client uses the typed `@solana/kit` client generated from the IDL with Codama, plus Token-2022 for the policy NFT.
 - **Dev3pack India Local Track:** Indian districts by their official LGD codes, Indian public data (SFLC.in), a Hindi voice helper and Hindi voice notes, hosting in Mumbai, and a problem Indian gig workers report.
 - **Best Agentic App on Solana:** AI and Solana each do real work. Siope Sahayak turns a spoken question in Hindi or English into a transaction with confirmation before signing: its server tools read the chain, quote from the district's on-chain rate and build an unsigned `buy_policy` transaction, it reads that transaction back in plain words, and only your wallet signs. The attestors are agents too: each one scrapes the order with Firecrawl, extracts the fields, hashes the evidence and signs `attest_event` with its own key.
 - **Best Solana app using Firecrawl:** Firecrawl is the data layer. `map` listed all 935 tracker records, one `batchScrape` pulled every page as markdown, `parse` read the government order PDFs, and the attestor's `scrape` with a JSON schema reads a page live. The markdown is the evidence hashed on chain, and the same pages price every district and draw the heatmap. Usage and credits are in [Firecrawl usage](#firecrawl-usage).
