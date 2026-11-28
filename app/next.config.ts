@@ -12,7 +12,7 @@ const config: NextConfig = {
   outputFileTracingIncludes: {
     "/api/evidence/[trackerId]": ["../data/sflc/raw.json.gz"],
     // the card art, read from disk by the routes that draw policy cards
-    "/api/**/*": ["./public/nft/card-art.jpg"],
+    "/api/**/*": ["./public/nft/card-art.jpg", "./fonts/*.ttf"],
   },
   transpilePackages: ["@siope/core", "@siope/adapters", "@siope/client"],
   // card art and the token logo in public/ are shared by every visitor
