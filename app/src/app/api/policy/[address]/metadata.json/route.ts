@@ -6,6 +6,7 @@ import { APP_URL } from "@/lib/server/views";
 import { policyRoute } from "@/lib/server/policy-route";
 import { DEP } from "@/lib/server/deps";
 import { storedSnapshot } from "@/lib/server/cards";
+import { CACHE_LIVE } from "@/lib/server/cache";
 
 export const GET = policyRoute(async (found) => {
   const { address } = found;
@@ -39,6 +40,6 @@ export const GET = policyRoute(async (found) => {
         pool: found.pool,
       },
     },
-    { headers: { "cache-control": "public, max-age=30" } },
+    { headers: { "cache-control": CACHE_LIVE } },
   );
 });
