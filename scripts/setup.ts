@@ -69,3 +69,5 @@ await ctx.save();
 // The app reads the devnet addresses at build time.
 if (ctx.cluster === "devnet" && !ctx.dryRun) await Bun.write(new URL("../app/src/deployment.json", import.meta.url).pathname, `${JSON.stringify(dep, null, 2)}\n`);
 log.info(ctx.dryRun ? "dry run done: nothing sent, no files written" : "setup done", { file: ctx.file });
+// New pools need the district rates and the issuer; both need the upgraded program.
+log.info("next", { command: "bun run program:upgrade --dry-run, then bun run program:upgrade (or, if already upgraded: bun run risk:push --cluster devnet && bun run issuer:set --cluster devnet)" });
