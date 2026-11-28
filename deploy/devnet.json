@@ -1,0 +1,22 @@
+{
+  "cluster": "devnet",
+  "programId": "Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh",
+  "attestors": [
+    "C15YwUcmgZ6A9NU2MFfBtEEHvsxaRKCLgocgHAJBMtwN",
+    "8pwj4ck1SW2tjMWq5rZSwTPsRGhqC6EBZSrda9PgsbNn"
+  ],
+  "mint": "3FpLMKUBAjQSdHnNDhpwFDy2WqdTRnvr3TFKgKCCDNi7",
+  "artSha256": "fd078660e001c67c862370fafb6c9116c349af7d5146629249b32e110ef7e463",
+  "artUrl": "https://jlketuiivqwnumwwoilo.supabase.co/storage/v1/object/public/policy-cards/master/art.webp",
+  "artStore": "supabase",
+  "tokenUri": "https://siope.vercel.app/token/tusdc.json",
+  "poolIds": {
+    "main": 2,
+    "demo": 3
+  },
+  "pools": {
+    "main": "3Pt1M9soRsAuyuJT5W4kePEJp8p9n2HfhpHBDkz6qDux",
+    "demo": "DFxGn172hAYjT3J7GUZykEvGcf2BbcaPgMvGKXctHT18"
+  },
+  "artType": "image/webp"
+}
