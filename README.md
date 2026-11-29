@@ -12,7 +12,8 @@
 <p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-a8322a?style=flat-square" alt="MIT license"></a> <a href="https://explorer.solana.com/address/Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh?cluster=devnet"><img src="https://img.shields.io/badge/Solana-devnet-14F195?style=flat-square&logo=solana&logoColor=white" alt="Program on Solana devnet"></a></p>
 
 <picture>
-  <img src="https://github.com/user-attachments/assets/d2d43abf-e935-45fc-af3d-7a7ba3bc5ef7" alt="A small Indian district town at dusk with a stone stepwell, flat roofs, a closed tea stall and one tall signal tower, with the title Siope set in the empty sky">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/images/hero-dark.webp">
+  <img src="docs/images/hero.webp" alt="A small Indian district town at dusk with a stone stepwell, flat roofs, a closed tea stall and one tall signal tower, with the title Siope set in the empty sky">
 </picture>
 
 **Siope is a devnet prototype of a mutual cover pool for gig workers in India. A worker buys day-rate cover for their district. When a published government order shuts down mobile internet there, two attestors read the order from the public SFLC.in tracker with Firecrawl, both sign the same evidence hash on Solana, and the program pays every matching policy. Nobody files a claim, and a Hindi voice note follows, because voice calls still work when mobile data is cut. On devnet, a replay of a real 52-hour Kapurthala shutdown paid a 70 tUSDC policy 1,500 tUSDC with no claim filed.**
@@ -27,7 +28,7 @@ Built for the Dev3pack Global Hackathon 2026 (Solana).
 - **Repo:** https://github.com/alienx5499/Siope
 - **Program (devnet):** [`Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh`](https://explorer.solana.com/address/Ge8KHeQoEpL2AKqrJbGP61ehVGEFjXstTuFSHrQL5eYh?cluster=devnet)
 
-https://github.com/user-attachments/assets/0b5f65d5-12cb-48de-b679-2645ec6829f2
+<p align="center"><a href="https://youtu.be/5iPkFwGZ1lo"><img src="docs/images/video-thumb.jpg" alt="Watch the Siope demo video (2:56) on YouTube" width="760"></a></p>
 
 Everything runs on Solana devnet. Payouts are in tUSDC, a test token I minted with no value. Replays of real past shutdowns are labelled REPLAY on chain and on screen.
 
@@ -90,27 +91,27 @@ The main pool works the same way but has a 3-day waiting period, so nobody can b
 
 | Tool | How Siope uses it | Where |
 | --- | --- | --- |
-| <img src="https://github.com/user-attachments/assets/9f182434-e672-46dd-9cdd-2afe6bcc8c7a" alt="solana" height="20"> <img src="https://github.com/user-attachments/assets/73ad22e1-ec98-46fa-a66f-7459a5f97808" alt="anchor" height="20"><br>Solana, Anchor 1.2.1 | The program: pool, LP positions, district rates, policies, events, claim receipts, faucet, issuer | [`programs/siope/src`](programs/siope/src) |
+| <img src="docs/images/logos/solana.png" alt="solana" height="20"> <img src="docs/images/logos/anchor.png" alt="anchor" height="20"><br>Solana, Anchor 1.2.1 | The program: pool, LP positions, district rates, policies, events, claim receipts, faucet, issuer | [`programs/siope/src`](programs/siope/src) |
 | Token-2022 | Policy NFT mint with NonTransferable, MetadataPointer, TokenMetadata and MintCloseAuthority | [`policy_nft.rs`](programs/siope/src/instructions/policy_nft.rs) |
 | `@solana/kit` 8.6, Codama | Typed client generated from the IDL; every transaction in the app, worker and scripts | [`packages/client`](packages/client), [`packages/adapters/src/solana`](packages/adapters/src/solana) |
 | Wallet Standard, `@solana/react` | Connect, sign and send from the browser; Sign in with Solana | [`app/src/components`](app/src/components) |
-| <img src="https://github.com/user-attachments/assets/3c2a0582-362a-408c-a2df-c20977c2b7d6" alt="firecrawl" height="20"><br>Firecrawl | Site map, batch scrape of every tracker record, order PDF parsing, live attestor reads, the watcher | [`firecrawl.ts`](packages/adapters/src/firecrawl.ts), [`tracker.ts`](packages/adapters/src/tracker.ts) |
-| <img src="https://github.com/user-attachments/assets/b5bc62cd-2058-4863-9bc7-dd53f4fa0a34" alt="elevenlabs" height="20"><br>ElevenLabs | Agents (Siope Sahayak: Hindi voice, four server tools and one client tool), text to speech for the payout voice note | [`elevenlabs/agent.ts`](elevenlabs/agent.ts), [`packages/adapters/src/voice.ts`](packages/adapters/src/voice.ts) |
-| <img src="https://github.com/user-attachments/assets/05939bbb-6975-4101-bec0-14c893438bb4" alt="pollar" height="20"><br>Pollar (`@pollar/react` 0.12, Server API) | Google and email sign-in with a Pollar-managed Solana wallet, server-side token check, tUSDC premium transfer with Pollar-covered fees, token registration, a webhook endpoint | [`pollar.ts`](packages/adapters/src/pollar.ts), [`lib/client/pollar.tsx`](app/src/lib/client/pollar.tsx), [`issuer.rs`](programs/siope/src/instructions/issuer.rs), [`sponsored.ts`](packages/core/src/flows/sponsored.ts) |
-| <img src="https://github.com/user-attachments/assets/e89bb754-4956-4aaf-9c08-f8c2168f7411" alt="supabase" height="20"><br>Supabase | Sign in with Solana (Web3 auth), Postgres with row level security on every table, Storage buckets for card snapshots, evidence and private voice notes, and the master artwork | [`supabase/migrations`](supabase/migrations), [`records.ts`](packages/adapters/src/records.ts), [`store.ts`](packages/adapters/src/store.ts), [`auth.ts`](packages/adapters/src/auth.ts) |
-| <img src="https://github.com/user-attachments/assets/4f52038b-9351-4b77-9f97-4444c38d178d" alt="nextjs" height="20"> <img src="https://github.com/user-attachments/assets/2efb4717-127f-4907-8333-82b62b2483fa" alt="vercel" height="20"><br>Next.js 16, Vercel | The app and the API routes the voice agent calls; hosting in the Mumbai region | [`app`](app), [`app/vercel.json`](app/vercel.json) |
+| <img src="docs/images/logos/firecrawl.png" alt="firecrawl" height="20"><br>Firecrawl | Site map, batch scrape of every tracker record, order PDF parsing, live attestor reads, the watcher | [`firecrawl.ts`](packages/adapters/src/firecrawl.ts), [`tracker.ts`](packages/adapters/src/tracker.ts) |
+| <img src="docs/images/logos/elevenlabs.png" alt="elevenlabs" height="20"><br>ElevenLabs | Agents (Siope Sahayak: Hindi voice, four server tools and one client tool), text to speech for the payout voice note | [`elevenlabs/agent.ts`](elevenlabs/agent.ts), [`packages/adapters/src/voice.ts`](packages/adapters/src/voice.ts) |
+| <img src="docs/images/logos/pollar.png" alt="pollar" height="20"><br>Pollar (`@pollar/react` 0.12, Server API) | Google and email sign-in with a Pollar-managed Solana wallet, server-side token check, tUSDC premium transfer with Pollar-covered fees, token registration, a webhook endpoint | [`pollar.ts`](packages/adapters/src/pollar.ts), [`lib/client/pollar.tsx`](app/src/lib/client/pollar.tsx), [`issuer.rs`](programs/siope/src/instructions/issuer.rs), [`sponsored.ts`](packages/core/src/flows/sponsored.ts) |
+| <img src="docs/images/logos/supabase.png" alt="supabase" height="20"><br>Supabase | Sign in with Solana (Web3 auth), Postgres with row level security on every table, Storage buckets for card snapshots, evidence and private voice notes, and the master artwork | [`supabase/migrations`](supabase/migrations), [`records.ts`](packages/adapters/src/records.ts), [`store.ts`](packages/adapters/src/store.ts), [`auth.ts`](packages/adapters/src/auth.ts) |
+| <img src="docs/images/logos/nextjs.png" alt="nextjs" height="20"> <img src="docs/images/logos/vercel.png" alt="vercel" height="20"><br>Next.js 16, Vercel | The app and the API routes the voice agent calls; hosting in the Mumbai region | [`app`](app), [`app/vercel.json`](app/vercel.json) |
 | Irys (devnet) | A second, permanent home for the master card artwork; the same SHA-256 is stored on chain | [`packages/adapters/src/art.ts`](packages/adapters/src/art.ts) |
-| <img src="https://github.com/user-attachments/assets/024e5be1-cf70-455e-aeca-571a0f4a5162" alt="rust" height="20"> <img src="https://github.com/user-attachments/assets/58067515-06fc-493b-ba4b-2c90ebb73dcb" alt="typescript" height="20"> <img src="https://github.com/user-attachments/assets/3ad1cd84-8924-455c-b9b7-e5f8ec1fcf8d" alt="bun" height="20"><br>Rust, TypeScript, Bun | Rust for the program and its tests; TypeScript on Bun for the app, worker, scripts and tests | [`programs`](programs), [`packages`](packages) |
+| <img src="docs/images/logos/rust-logo.svg" alt="rust" height="20"> <img src="docs/images/logos/ts-logo-128.svg" alt="typescript" height="20"> <img src="docs/images/logos/bun-logo.svg" alt="bun" height="20"><br>Rust, TypeScript, Bun | Rust for the program and its tests; TypeScript on Bun for the app, worker, scripts and tests | [`programs`](programs), [`packages`](packages) |
 
 ## How it is built
 
-<p align="center"><img src="https://github.com/user-attachments/assets/29728dee-15ac-4aca-8fbb-84d60bda8015" alt="Siope drawn as a town at dusk: the SFLC.in noticeboard, Firecrawl's reading desk, the ElevenLabs loudspeaker, the Supabase records house, the Next.js market hall, two attestor huts, the Solana stepwell at the centre, the worker's house with Pollar and the Vercel pillar, joined by labelled arrows: order page, markdown and SHA-256, attest_event 2 of 2, buy_policy, payout in tUSDC, voice note, agent tools, rows and voice notes, hosts" width="900"></p>
+<p align="center"><img src="docs/images/architecture.webp" alt="Siope drawn as a town at dusk: the SFLC.in noticeboard, Firecrawl's reading desk, the ElevenLabs loudspeaker, the Supabase records house, the Next.js market hall, two attestor huts, the Solana stepwell at the centre, the worker's house with Pollar and the Vercel pillar, joined by labelled arrows: order page, markdown and SHA-256, attest_event 2 of 2, buy_policy, payout in tUSDC, voice note, agent tools, rows and voice notes, hosts" width="900"></p>
 
 The town is the system. The SFLC.in tracker is the noticeboard. Firecrawl, at the reading desk, turns the order page into markdown and fields. The two watch huts are the attestors: each hashes the markdown and signs `attest_event` with its own key. The stepwell is the Anchor program: it holds the pool, and when both attestors have signed the same window and hash, the sluice opens and `claim` pays each matching policy. The worker's wallet is a Pollar-managed wallet or Phantom. The Next.js app on Vercel sells cover and serves the API routes that the ElevenLabs voice agent calls, and Supabase keeps the index, the evidence archive and the private voice notes. The chain stays the source of truth.
 
 ## The problem
 
-<p align="center"><img src="https://github.com/user-attachments/assets/e984b4bc-0826-4eb6-8af2-7030e6a6bc67" alt="An empty market lane in a small Indian town at dusk: dark shopfronts, upturned stools at a closed tea stall, a blank notice pinned to a wooden board and the signal tower far away" width="900"></p>
+<p align="center"><img src="docs/images/problem.webp" alt="An empty market lane in a small Indian town at dusk: dark shopfronts, upturned stools at a closed tea stall, a blank notice pinned to a wooden board and the signal tower far away" width="900"></p>
 
 India had 65 internet shutdowns in 2025, the second most in the world and the most of any democracy, and 920 since 2016 ([Access Now, KeepItOn 2025](https://www.accessnow.org/internet-shutdowns-2025/)).
 
@@ -122,7 +123,7 @@ Automatic payouts on a public trigger already work for Indian informal workers. 
 
 ## What it does
 
-<p align="center"><img src="https://github.com/user-attachments/assets/56c5f055-8ea5-460a-a7de-c42ef9392ff4" alt="Six cards joined by arrows: a rider buys cover at the stepwell, an order is pinned to the noticeboard, a spyglass reads it, two watch huts stamp the same card, the sluice opens, and a Hindi voice note reaches the rider at home" width="900"></p>
+<p align="center"><img src="docs/images/how-it-works.webp" alt="Six cards joined by arrows: a rider buys cover at the stepwell, an order is pinned to the noticeboard, a spyglass reads it, two watch huts stamp the same card, the sluice opens, and a Hindi voice note reaches the rider at home" width="900"></p>
 
 1. **Buy cover.** Pick a district by its LGD code, a day rate and a term. The premium depends on how often that district lost the internet over the last five years: 2% of the cover for most districts, up to about 10% for the worst (see [Risk-based pricing](#risk-based-pricing)). The program refuses the purchase if open cover would pass 80% of the pool's liquidity. Your wallet receives a policy NFT: supply 1, mint authority revoked, and not transferable, because the cover belongs to the worker it protects.
 2. **Read the order.** Each attestor scrapes the SFLC.in record with Firecrawl into `{state, district, start, end, order_ref, source_url}`, maps the district name to its LGD code, and hashes the page markdown.
@@ -217,7 +218,7 @@ Either way, `bun run art:upload` hashes the file and writes the SHA-256 to both 
 
 ### The policy card
 
-<p align="center"><img src="https://github.com/user-attachments/assets/a888c07e-3372-47bc-b9b1-e7e45eb8de04" alt="Policy No. 000001, Kapurthala, Punjab: cover 28 Nov to 5 Dec 2026 at 500 tUSDC a day, stamped PAID 3,500 tUSDC, with a QR code to the policy page" width="420"></p>
+<p align="center"><img src="docs/images/policy-card.png" alt="Policy No. 000001, Kapurthala, Punjab: cover 28 Nov to 5 Dec 2026 at 500 tUSDC a day, stamped PAID 3,500 tUSDC, with a QR code to the policy page" width="420"></p>
 
 The NFT's terms live on chain in Token-2022 metadata fields: serial, district and state LGD codes, cover window, day rate, policy address, artwork hash and "devnet, test USDC, no value". The `uri` points to a metadata JSON served by the app, and its image is a card drawn from those fields: the artwork as the hero, and, on a quiet band over the calm bottom quarter of the art, the district, window and day rate, the serial number, a status stamp (ACTIVE, PAID with amount and date, or EXPIRED), a seal drawn from the policy address so no two cards look alike, and a QR code to the verify page. The card embeds a 1024-pixel copy of the art ([`card-art.jpg`](app/public/nft/card-art.jpg)) so the PNG snapshots render it too. On each status change the app stores an SVG and PNG snapshot. The on-chain fields are the source of truth; the image is a view of them. The master artwork is my own; its SHA-256 is stored in each pool and in every NFT, and the policy page can check it.
 
@@ -235,7 +236,7 @@ The output is [`data/sflc/shutdowns.json`](data/sflc/shutdowns.json): one row pe
 
 ## Risk-based pricing
 
-<p align="center"><img src="https://github.com/user-attachments/assets/284bd13b-4e78-4ffa-aead-709237290d5d" alt="The stepwell at dusk, the shared pool that pays every policy in a district" width="100%"></p>
+<p align="center"><img src="app/public/art/pool.webp" alt="The stepwell at dusk, the shared pool that pays every policy in a district" width="100%"></p>
 
 For each LGD district, I take every recorded shutdown in the five years before the dataset date, merge overlapping windows, and count the days they touch (a started day counts, like a payout). That gives shutdown days per year. The premium is that chance of losing a covered day, with a margin, kept between a floor and a cap:
 
